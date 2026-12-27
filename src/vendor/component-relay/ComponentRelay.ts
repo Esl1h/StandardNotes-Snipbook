@@ -16,6 +16,8 @@ import { MessagePayloadApi } from './Types/MessagePayloadApi'
 import { ComponentRelayOptions } from './Types/ComponentRelayOptions'
 import { ComponentAction } from './Types/ComponentAction'
 import { Environment } from './Types/Environment'
+import { CaretHandler, CaretRegistration, CaretRestoration, CaretTracker } from './CaretTracker'
+import { ScrollContainer, ScrollContainerOptions, ScrollContainerRegistration } from './ScrollContainer'
 
 const DEFAULT_COALLESED_SAVING_DELAY = 250
 
@@ -48,6 +50,12 @@ export default class ComponentRelay {
   private clickEventListener?: (event: MouseEvent) => void
   private concernTimeouts: NodeJS.Timeout[] = []
   private options: ComponentRelayOptions
+  private caretTracker?: CaretTracker
+  private caretRestoration?: CaretRestoration
+  private caretTrackingEnabled = false
+  private scrollContainer?: ScrollContainer
+  private scrollContainerRegistration?: { element: HTMLElement; options: ScrollContainerOptions }
+  private hostHandlesScrollToEnd = false
   private params: Omit<ComponentRelayParams, 'options'>
 
   constructor(params: ComponentRelayParams) {
@@ -78,6 +86,8 @@ export default class ComponentRelay {
   }
 
   public deinit(): void {
+    this.caretTracker?.dispose()
+    this.scrollContainer?.dispose()
     this.params.onReady = undefined
     this.component = {
       acceptsThemes: true,
@@ -238,6 +248,10 @@ export default class ComponentRelay {
         Logger.info('Component successfully registered with payload:', payload)
         break
 
+      case ComponentAction.ScrollToEnd:
+        this.scrollContainer?.scrollToEnd((payload.data as { moveCaret?: boolean }).moveCaret === true)
+        break
+
       case ComponentAction.ActivateThemes:
         this.activateThemes(payload.data.themes)
         break
@@ -277,6 +291,20 @@ export default class ComponentRelay {
     this.component.platform = data.platform
     this.component.uuid = data.uuid
 
+    const host = data as { restoreCaret?: boolean; caretOffset?: number; handlesScrollToEndShortcut?: boolean }
+    this.caretTrackingEnabled = host.restoreCaret === true
+    this.caretRestoration = host.restoreCaret
+      ? host.caretOffset === undefined
+        ? { type: 'focus' }
+        : { type: 'offset', offset: host.caretOffset }
+      : undefined
+    this.caretTracker?.setTrackingEnabled(this.caretTrackingEnabled)
+    if (this.caretTracker?.setRestoration(this.caretRestoration)) {
+      this.caretRestoration = undefined
+    }
+    this.hostHandlesScrollToEnd = host.handlesScrollToEndShortcut === true
+    this.activateScrollContainer()
+
     for (const message of this.messageQueue) {
       this.postMessage(message.action as ComponentAction, message.data, message.callback)
     }
@@ -293,6 +321,60 @@ export default class ComponentRelay {
     if (this.params.onReady) {
       this.params.onReady()
     }
+  }
+
+  /**
+   * Lets the host remember the caret in this component and restore it when the note is reopened.
+   * Registering again replaces the previous handler.
+   */
+  public registerCaretHandler(handler: CaretHandler): CaretRegistration {
+    this.caretTracker?.dispose()
+    const tracker = new CaretTracker(
+      this.contentWindow,
+      handler,
+      (caretOffset) => this.postMessage(ComponentAction.CaretOffset, { caretOffset } as MessageData),
+      this.caretRestoration,
+      this.caretTrackingEnabled,
+    )
+    this.caretTracker = tracker
+    return {
+      notifyTextLoaded: () => {
+        if (tracker.notifyTextLoaded() && this.caretTracker === tracker) {
+          this.caretRestoration = undefined
+        }
+      },
+    }
+  }
+
+  /** Lets the host show its "scroll to end" control for this element. */
+  public registerScrollContainer(
+    element: HTMLElement,
+    options: ScrollContainerOptions = {},
+  ): ScrollContainerRegistration {
+    this.scrollContainer?.dispose()
+    this.scrollContainer = undefined
+    const registration = { element, options }
+    this.scrollContainerRegistration = registration
+    this.activateScrollContainer()
+    return {
+      notifyContentChange: () => {
+        if (this.scrollContainerRegistration === registration) {
+          this.scrollContainer?.refresh()
+        }
+      },
+    }
+  }
+
+  private activateScrollContainer(): void {
+    const registration = this.scrollContainerRegistration
+    if (!this.hostHandlesScrollToEnd || !registration || this.scrollContainer) {
+      return
+    }
+    this.scrollContainer = new ScrollContainer(registration.element, registration.options, (state) => {
+      if (this.scrollContainerRegistration === registration) {
+        this.postMessage(ComponentAction.ScrollState, state as unknown as MessageData)
+      }
+    })
   }
 
   /**

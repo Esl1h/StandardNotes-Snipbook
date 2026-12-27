@@ -24,3 +24,9 @@ if (typeof Range !== 'undefined') {
   Range.prototype.getClientRects = () => rectList;
   Range.prototype.getBoundingClientRect = () => rect;
 }
+
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};

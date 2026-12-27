@@ -50,6 +50,7 @@ interface WorkspaceProps {
   /** The floating bar is shown. */
   bar: boolean;
   onBar: (bar: boolean) => void;
+  attach: (view: EditorView) => { notifyContentChange(): void } | undefined;
   onChange: (text: string) => void;
   onLanguage: (language: string) => void;
   onWrap: (wrap: boolean) => void;
@@ -332,6 +333,7 @@ export default function Workspace(props: WorkspaceProps) {
             bar={bar}
             theme={props.theme}
             onChange={props.onChange}
+            attach={props.attach}
             onCursor={setCursor}
             onProblem={setProblem}
             onView={(current) => {

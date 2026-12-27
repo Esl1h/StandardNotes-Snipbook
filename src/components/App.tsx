@@ -1,4 +1,5 @@
 import React from 'react';
+import type { EditorView } from '@codemirror/view';
 import { NoteBridge } from '../core/noteBridge';
 import ErrorBoundary from './ErrorBoundary';
 import Workspace, { AUTO } from './Workspace';
@@ -64,6 +65,28 @@ export default class App extends React.Component<Record<string, never>, AppState
     this.bridge.onEditorValueChanged(text);
   };
 
+  attach = (view: EditorView) =>
+    this.bridge.attachEditor(
+      view.scrollDOM,
+      {
+        getOffset: () => view.state.selection.main.head,
+        restore: (offset) => {
+          view.focus();
+          if (offset !== undefined) {
+            const anchor = Math.min(offset, view.state.doc.length);
+            view.dispatch({ selection: { anchor }, scrollIntoView: true });
+          }
+          return true;
+        },
+      },
+      {
+        moveCaretToEnd: () => {
+          view.focus();
+          view.dispatch({ selection: { anchor: view.state.doc.length } });
+        },
+      }
+    );
+
   // Choices live in the component data, never in the note.
   setPreference(key: string, value: string) {
     this.bridge.setPreference(key, value);
@@ -95,6 +118,7 @@ export default class App extends React.Component<Record<string, never>, AppState
         <Workspace
           key={noteId}
           text={text}
+          attach={this.attach}
           epoch={epoch}
           locked={locked}
           mobile={mobile}

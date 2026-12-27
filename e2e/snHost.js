@@ -76,6 +76,7 @@ const HOST_HTML = `<!doctype html>
         data: {
           uuid: 'c1',
           environment: window.__environment || 'web',
+          ...window.__registration,
           platform: window.__platform || 'web',
         },
       },

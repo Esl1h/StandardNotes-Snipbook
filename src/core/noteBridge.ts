@@ -30,7 +30,21 @@ export interface NoteBridgeDelegate {
 }
 
 // The part of ComponentRelay used here; tests pass a fake.
+export interface CaretHandler {
+  getOffset(): number | undefined;
+  restore(offset: number | undefined): boolean;
+}
+
+export interface ScrollHandlers {
+  moveCaretToEnd(): void;
+}
+
 export interface Relay {
+  registerCaretHandler?(handler: CaretHandler): { notifyTextLoaded(): void };
+  registerScrollContainer?(
+    element: HTMLElement,
+    options: ScrollHandlers
+  ): { notifyContentChange(): void };
   streamContextItem(callback: (note: StreamedNote) => void): void;
   saveItemWithPresave(note: StreamedNote, presave: () => void): void;
   /** Drops the payloads of prior saves, so a long session does not hold a note copy per save. */
@@ -98,6 +112,25 @@ export class NoteBridge {
 
   get environment(): string | undefined {
     return this.relay.environment;
+  }
+
+  /** The app restores the caret of a reopened note, and offers to scroll to its end. */
+  attachEditor(element: HTMLElement, caret: CaretHandler, scroll: ScrollHandlers) {
+    this.relay.registerCaretHandler?.(caret).notifyTextLoaded();
+    return this.relay.registerScrollContainer?.(element, scroll);
+  }
+
+  /**
+   * The language picked for this note in the stock Code editor, which the app
+   * sends with the note. Its default, JavaScript, is left to detection, since
+   * Code stores it without anyone choosing it.
+   */
+  get codeLanguage(): string | undefined {
+    const components = this.note?.content?.appData?.['org.standardnotes.sn.components'];
+    const modes = Object.values(components ?? {}).map(
+      (data) => (data as { mode?: unknown } | undefined)?.mode
+    );
+    return modes.find((mode): mode is string => typeof mode === 'string' && mode !== 'JavaScript');
   }
 
   get platform(): string | undefined {

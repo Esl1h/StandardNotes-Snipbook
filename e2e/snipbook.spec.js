@@ -199,3 +199,13 @@ test('Alt+F opens the search, as in Code', async ({ page }) => {
   await frame.getByRole('textbox', { name: 'Code' }).press('Alt+f');
   await expect(frame.locator('.cm-search')).toBeVisible();
 });
+
+test('restores the caret the app remembered and reports where it moves', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__registration = { restoreCaret: true, caretOffset: 4 };
+  });
+  const frame = await openHost(page, { text: 'one\ntwo' });
+  await expect(frame.locator('.status-bar')).toContainText('Ln 2, Col 1');
+  await frame.getByRole('textbox', { name: 'Code' }).press('ArrowRight');
+  await expect.poll(async () => (await hostLogs(page, 'caret-offset')).length).toBeGreaterThan(0);
+});

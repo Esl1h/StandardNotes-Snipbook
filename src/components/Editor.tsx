@@ -54,6 +54,8 @@ interface EditorProps {
   onChange: (text: string) => void;
   onCursor: (cursor: Cursor) => void;
   onView: (view: EditorView | null) => void;
+  /** Registers the caret and the scroller with the app. */
+  attach: (view: EditorView) => { notifyContentChange(): void } | undefined;
   /** The syntax error in JSON or YAML, as text, or empty. */
   onProblem: (problem: string) => void;
 }
@@ -150,7 +152,11 @@ export default function Editor(props: EditorProps) {
     });
     viewRef.current = view;
     latest.current.onView(view);
+    const scroller = latest.current.attach(view);
+    const resized = new ResizeObserver(() => scroller?.notifyContentChange());
+    resized.observe(view.contentDOM);
     return () => {
+      resized.disconnect();
       latest.current.onView(null);
       view.destroy();
       viewRef.current = null;
