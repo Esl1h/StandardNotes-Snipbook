@@ -42,6 +42,17 @@ describe('INI', () => {
   });
 });
 
+describe('TOML', () => {
+  it('accepts tables with variables', async () => {
+    expect(await checkSyntax('[s]\nport = {{port=22}}\nhost = "{{h}}"\n', 'TOML')).toBeNull();
+  });
+
+  it('places the error on its line', async () => {
+    const problem = await checkSyntax('a = 1\nb = \n', 'TOML');
+    expect(problem?.from).toBeGreaterThanOrEqual(6);
+  });
+});
+
 describe('formatText', () => {
   it('formats JSON and keeps variables as written', async () => {
     expect(await formatText('{"a":{{n=1}},"b":"x-{{host}}"}', 'JSON')).toBe(

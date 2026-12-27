@@ -1,15 +1,15 @@
-/** Checking of JSON, YAML, XML and INI, and formatting of the first two, with `{{variables}}`. */
+/** Checking of JSON, YAML, TOML, XML and INI, and formatting of the first two, with `{{variables}}`. */
 
 export type Formattable = 'JSON' | 'YAML';
 // The name `@codemirror/language-data` gives INI files.
 export const INI = 'Properties files';
-export type Checkable = Formattable | 'XML' | typeof INI;
+export type Checkable = Formattable | 'TOML' | 'XML' | typeof INI;
 
 export const isFormattable = (language: string | null): language is Formattable =>
   language === 'JSON' || language === 'YAML';
 
 export const isCheckable = (language: string | null): language is Checkable =>
-  language === 'XML' || language === INI || isFormattable(language);
+  language === 'TOML' || language === 'XML' || language === INI || isFormattable(language);
 
 export interface Problem {
   /** Offset in the text, or null when the parser gives no position. */
@@ -91,6 +91,7 @@ export async function checkSyntax(text: string, language: Checkable): Promise<Pr
   try {
     // Prettier's JSON parser lets comments and trailing commas through.
     if (language === 'JSON') JSON.parse(masked);
+    else if (language === 'TOML') (await import('smol-toml')).parse(masked);
     else await prettify(masked, language);
     return null;
   } catch (error) {
@@ -98,6 +99,11 @@ export async function checkSyntax(text: string, language: Checkable): Promise<Pr
     // Prettier gives line and column; JSON.parse sometimes only a position.
     const at = (error as { loc?: { start?: { line: number; column: number } } }).loc?.start;
     const position = /at position (\d+)/.exec(message)?.[1];
+    // smol-toml puts them on the error itself.
+    const { line, column } = error as { line?: number; column?: number };
+    if (language === 'TOML' && line && column) {
+      return { from: offsetOf(masked, line, column), message };
+    }
     if (at) return { from: offsetOf(masked, at.line, at.column), message };
     if (position) return { from: Number(position), message };
     if (language === 'JSON') {
