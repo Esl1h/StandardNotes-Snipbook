@@ -26,7 +26,8 @@ Then pick **Snipbook** as the editor of a note.
    become fields; **Copy** returns
    the filled text. Typed values stay in memory and are never saved
 3. Blocks: comment lines such as `# %% Backup` or `// %% Deploy` make an
-   index with one copy button per block
+   index with copy and download buttons per block; the whole note downloads
+   from the command palette
 4. Key bar on phones: indent, undo, arrows and the symbols keyboards hide
 5. Search and replace, multiple cursors, folding, line wrap
 6. Command palette (`Ctrl/Cmd+Shift+P`): base64, URL encoding, sort and

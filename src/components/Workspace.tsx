@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { languages } from '@codemirror/language-data';
 import type { EditorView } from '@codemirror/view';
 import { copyText } from '../core/clipboard';
+import { downloadFile, fileNameFor } from '../core/download';
 import { formatText, isFormattable, jsonToYaml, yamlToJson } from '../core/format';
 import { detectLanguage, fillVariables, findBlocks, findVariables } from '../core/snippet';
 import { chromeVariables, THEMES } from '../core/themes';
@@ -62,6 +63,13 @@ export default function Workspace(props: WorkspaceProps) {
   const copy = async (source: string, label: string) => {
     const copied = await copyText(fillVariables(source, values, variables));
     setStatus(copied ? `${label} copied` : 'The app did not allow copying');
+  };
+
+  /** Filled like a copy, so the file is ready to run. */
+  const download = (source: string, title: string) => {
+    const name = fileNameFor(title, active);
+    downloadFile(fillVariables(source, values, variables), name);
+    setStatus(`${name} saved`);
   };
 
   const format = async () => {
@@ -128,6 +136,7 @@ export default function Workspace(props: WorkspaceProps) {
     { name: 'Toggle Vim mode', run: () => props.onVim(!vim) },
     { name: 'Toggle line wrap', run: () => props.onWrap(!wrap) },
     { name: 'Copy note', run: () => void copy(text, 'Note') },
+    { name: 'Download as file', run: () => download(text, 'snippet') },
   ];
 
   useEffect(() => {
@@ -285,6 +294,14 @@ export default function Workspace(props: WorkspaceProps) {
                         onClick={() => void copy(block.body, block.title)}
                       >
                         Copy
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Download ${block.title}`}
+                        title="Download"
+                        onClick={() => download(block.body, block.title)}
+                      >
+                        ↓
                       </button>
                     </li>
                   ))}

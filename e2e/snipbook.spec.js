@@ -122,3 +122,14 @@ test('a locked note stays untouched under Vim', async ({ page }) => {
   await expect(frame.getByText('This note is locked')).toBeVisible();
   await expect(frame.locator('.cm-vim-panel')).toHaveCount(0);
 });
+
+test('downloads a block filled, named after it', async ({ page }) => {
+  const frame = await openHost(page, { text: '#!/bin/sh\n# %% Login\nssh {{env=dev|prod}}\n' });
+  await frame.getByLabel('env').selectOption('prod');
+  const download = page.waitForEvent('download');
+  await frame.getByRole('button', { name: 'Download Login' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('Login.sh');
+  const chunks = await (await file.createReadStream()).toArray();
+  expect(chunks.join('')).toBe('ssh prod');
+});
