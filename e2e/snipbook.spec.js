@@ -263,3 +263,14 @@ test('Emacs keys move and kill', async ({ page }) => {
   await code.press('Control+k');
   await expect.poll(async () => (await hostLogs(page, 'save-items')).at(-1)?.text).toBe('');
 });
+
+test('a change from another device keeps the caret in place', async ({ page }) => {
+  const frame = await openHost(page, { text: 'one\ntwo\nthree' });
+  const code = frame.getByRole('textbox', { name: 'Code' });
+  await code.press('Control+Home');
+  await code.press('ArrowDown');
+  await code.press('End');
+  await page.evaluate(() => window.sendNote('n1', 'zero\none\ntwo\nthree'));
+  await expect(code).toContainText('zero');
+  await expect(frame.locator('.status-bar')).toContainText('Ln 3, Col 4');
+});

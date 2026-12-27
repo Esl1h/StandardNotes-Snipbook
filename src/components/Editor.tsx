@@ -34,6 +34,7 @@ import {
   scrollPastEnd,
 } from '@codemirror/view';
 import type { Settings } from '../core/settings';
+import { textChange } from '../core/textChange';
 import { completion, indentation, keyBindings, links, minimap, whitespace } from './editorFeatures';
 import { bracketColors, indentGuides, themeExtension } from './editorStyle';
 import { checkSyntax, isCheckable, type Checkable } from '../core/format';
@@ -202,9 +203,10 @@ export default function Editor(props: EditorProps) {
 
   useEffect(() => {
     const view = viewRef.current;
-    if (!view || view.state.doc.toString() === text) return;
+    const before = view?.state.doc.toString();
+    if (!view || before === undefined || before === text) return;
     view.dispatch({
-      changes: { from: 0, to: view.state.doc.length, insert: text },
+      changes: textChange(before, text),
       annotations: [External.of(true), Transaction.addToHistory.of(false)],
     });
   }, [text]);
