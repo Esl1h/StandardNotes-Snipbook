@@ -1,0 +1,105 @@
+import React from 'react';
+import { NoteBridge } from '../core/noteBridge';
+import ErrorBoundary from './ErrorBoundary';
+import Workspace, { AUTO } from './Workspace';
+
+/** How long to wait for Standard Notes to stream the note before saying so */
+const NOTE_WAIT_MS = 5000;
+
+interface AppState {
+  text: string;
+  noteId: string;
+  /** Bumped on every note switch; resets the undo history */
+  epoch: number;
+  locked: boolean;
+  noteReceived: boolean;
+  waitTimedOut: boolean;
+}
+
+const preview = (text: string) => text.slice(0, 200);
+
+/** Connects to Standard Notes and shows the editor once the note arrives. */
+export default class App extends React.Component<Record<string, never>, AppState> {
+  bridge: NoteBridge;
+  waitTimer?: ReturnType<typeof setTimeout>;
+
+  constructor(props: Record<string, never>) {
+    super(props);
+    // Nothing is editable until the note arrives: typing would have no note to go to.
+    this.state = {
+      text: '',
+      noteId: '',
+      epoch: 0,
+      locked: false,
+      noteReceived: false,
+      waitTimedOut: false,
+    };
+    this.bridge = new NoteBridge(
+      {
+        setEditorRawText: (text, noteId) => this.setState({ text, noteId, noteReceived: true }),
+        clearUndoHistory: () => this.setState(({ epoch }) => ({ epoch: epoch + 1 })),
+        setLocked: (locked) => {
+          if (locked !== this.state.locked) this.setState({ locked });
+        },
+      },
+      preview
+    );
+  }
+
+  componentDidMount() {
+    this.waitTimer = setTimeout(() => this.setState({ waitTimedOut: true }), NOTE_WAIT_MS);
+  }
+
+  componentWillUnmount() {
+    clearTimeout(this.waitTimer);
+  }
+
+  handleChange = (text: string) => {
+    this.setState({ text });
+    this.bridge.onEditorValueChanged(text);
+  };
+
+  // Choices live in the component data, never in the note.
+  setPreference(key: string, value: string) {
+    this.bridge.setPreference(key, value);
+    this.forceUpdate();
+  }
+
+  preference(key: string, fallback: string): string {
+    const value = this.bridge.getPreference(key);
+    return typeof value === 'string' ? value : fallback;
+  }
+
+  render() {
+    const { text, noteId, epoch, locked, noteReceived, waitTimedOut } = this.state;
+    if (!noteReceived) {
+      return (
+        <div className="note-status" role="status">
+          {waitTimedOut
+            ? 'The note was not received from Standard Notes. Close and reopen it, or restart the app.'
+            : 'Waiting for the note...'}
+        </div>
+      );
+    }
+    const mobile =
+      this.bridge.environment === 'mobile' ||
+      ['ios', 'android'].includes(this.bridge.platform ?? '');
+    const languageKey = `language:${noteId}`;
+    return (
+      <ErrorBoundary rawText={text} onRawTextChange={this.handleChange} resetKey={epoch}>
+        <Workspace
+          key={noteId}
+          text={text}
+          epoch={epoch}
+          locked={locked}
+          mobile={mobile}
+          language={this.preference(languageKey, AUTO)}
+          wrap={this.preference('wrap', 'true') === 'true'}
+          onChange={this.handleChange}
+          onLanguage={(language) => this.setPreference(languageKey, language)}
+          onWrap={(wrap) => this.setPreference('wrap', String(wrap))}
+        />
+      </ErrorBoundary>
+    );
+  }
+}

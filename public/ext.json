@@ -1,0 +1,13 @@
+{
+  "identifier": "org.esl1h.sn-snipbook",
+  "name": "Snipbook",
+  "content_type": "SN|Component",
+  "area": "editor-editor",
+  "note_type": "code",
+  "version": "0.1.0",
+  "description": "Snippet and code editor for Standard Notes",
+  "url": "https://esli.cafe/StandardNotes-Snipbook/index.html",
+  "download_url": "https://github.com/Esl1h/StandardNotes-Snipbook/releases/download/v0.1.0/extension.zip",
+  "latest_url": "https://esli.cafe/StandardNotes-Snipbook/ext.json",
+  "marketing_url": "https://github.com/Esl1h/StandardNotes-Snipbook"
+}

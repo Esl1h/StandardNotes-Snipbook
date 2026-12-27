@@ -1,0 +1,53 @@
+import { expect, test } from '@playwright/test';
+import { hostLogs, openHost } from './snHost.js';
+
+const NOTE = '# %% Login\nssh {{user=root}}@{{host}}\n';
+
+// The sandboxed host has origin "null", which Chromium keeps from localhost; in
+// the app the plugin comes from a public host.
+test.use({ launchOptions: { args: ['--disable-features=LocalNetworkAccessChecks'] } });
+
+test('opening a note saves nothing, and editing saves plain text', async ({ page }) => {
+  const frame = await openHost(page, { text: NOTE });
+  await expect(frame.getByRole('textbox', { name: 'Code' })).toContainText('ssh');
+  expect(await hostLogs(page, 'save-items')).toHaveLength(0);
+  await frame.getByRole('textbox', { name: 'Code' }).press('Control+End');
+  await page.keyboard.type('ls');
+  await expect
+    .poll(async () => (await hostLogs(page, 'save-items')).at(-1)?.text)
+    .toBe(`${NOTE}ls`);
+});
+
+test('works in the sandboxed origin: grammar loads, block copies filled', async ({ page }) => {
+  const errors = [];
+  // The sandbox refuses the async clipboard and Chromium logs it; the copy
+  // then goes through the selection, which is what gets checked below.
+  page.on('console', (message) => {
+    if (message.type() === 'error' && !message.text().includes('Clipboard API has been blocked')) {
+      errors.push(message.text());
+    }
+  });
+  await page.addInitScript(() => {
+    document.addEventListener('copy', () => {
+      window.copied = document.activeElement.value;
+    });
+  });
+  const frame = await openHost(page, { text: NOTE, opaqueOrigin: true });
+  await expect(frame.getByLabel('Language')).toContainText('Auto (Shell)');
+  // Highlighting spans appear only once the lazy grammar chunk has run.
+  await expect(frame.locator('.cm-line span').first()).toBeVisible();
+  await frame.getByLabel('host').fill('box');
+  await frame.getByRole('button', { name: 'Copy Login' }).click();
+  await expect(frame.getByRole('status')).toHaveText('Login copied');
+  expect(await frame.locator('body').evaluate(() => window.copied)).toBe('ssh root@box');
+  expect(await hostLogs(page, 'save-items')).toHaveLength(0);
+  expect(errors).toEqual([]);
+});
+
+test('the phone key bar types into the note', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  const frame = await openHost(page, { text: 'a', platform: 'android', environment: 'mobile' });
+  await frame.getByRole('textbox', { name: 'Code' }).press('Control+End');
+  await frame.getByRole('button', { name: '|', exact: true }).click();
+  await expect.poll(async () => (await hostLogs(page, 'save-items')).at(-1)?.text).toBe('a|');
+});

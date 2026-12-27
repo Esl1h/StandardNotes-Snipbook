@@ -1,0 +1,217 @@
+@import '@standardnotes/stylekit/dist/stylekit.css';
+
+// Colors come only from the Standard Notes theme variables.
+:root {
+  --muted: color-mix(
+    in srgb,
+    var(--sn-stylekit-foreground-color) 70%,
+    var(--sn-stylekit-background-color)
+  );
+}
+
+html,
+body {
+  background-color: var(--sn-stylekit-background-color);
+  color: var(--sn-stylekit-foreground-color);
+  font-family: var(--sn-stylekit-sans-serif-font);
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-size: var(--sn-stylekit-base-font-size);
+}
+
+:focus-visible {
+  outline: 2px solid var(--sn-stylekit-info-color);
+  outline-offset: 1px;
+}
+
+button,
+select,
+input {
+  background-color: var(--sn-stylekit-background-color);
+  border: 1px solid var(--sn-stylekit-border-color);
+  border-radius: 6px;
+  color: var(--sn-stylekit-foreground-color);
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 4px 10px;
+}
+
+button {
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    background-color: var(--sn-stylekit-secondary-background-color);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+
+  &.primary {
+    background-color: var(--sn-stylekit-info-color);
+    border-color: var(--sn-stylekit-info-color);
+    color: var(--sn-stylekit-info-contrast-color);
+  }
+}
+
+.note-status {
+  align-items: center;
+  color: var(--muted);
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.error-fallback {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 16px;
+
+  textarea {
+    flex: 1;
+    font-family: var(--sn-stylekit-monospace-font, monospace);
+  }
+}
+
+.workspace {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.top-bar {
+  align-items: center;
+  background-color: var(--sn-stylekit-contrast-background-color);
+  border: 1px solid var(--sn-stylekit-border-color);
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin: 8px auto;
+  padding: 4px 8px;
+
+  select {
+    max-width: 14em;
+  }
+}
+
+.notice {
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin: 0;
+  padding: 4px 12px;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.editor {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+
+  .cm-editor {
+    height: 100%;
+  }
+}
+
+.panel {
+  border-left: 1px solid var(--sn-stylekit-border-color);
+  overflow: auto;
+  padding: 8px 12px;
+  width: 240px;
+
+  h2 {
+    color: var(--muted);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.8rem;
+    gap: 2px;
+    margin-bottom: 8px;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+
+  .title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.key-bar {
+  border-top: 1px solid var(--sn-stylekit-border-color);
+  display: flex;
+  flex: none;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 4px;
+
+  button {
+    flex: none;
+    font-family: var(--sn-stylekit-monospace-font, monospace);
+    font-size: 1rem;
+    min-height: 36px;
+    min-width: 36px;
+  }
+}
+
+.status-bar {
+  border-top: 1px solid var(--sn-stylekit-border-color);
+  color: var(--muted);
+  display: flex;
+  font-size: 0.75rem;
+  gap: 16px;
+  padding: 2px 12px;
+
+  :first-child {
+    flex: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .top-bar select {
+    max-width: 9.5em;
+  }
+
+  .body {
+    flex-direction: column;
+  }
+
+  .panel {
+    border-left: none;
+    border-top: 1px solid var(--sn-stylekit-border-color);
+    max-height: 40%;
+    width: auto;
+  }
+}

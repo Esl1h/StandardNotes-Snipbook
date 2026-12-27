@@ -1,0 +1,10 @@
+{
+  "name": "standardnotes-snipbook",
+  "version": "0.1.0",
+  "description": "Snippet and code editor for Standard Notes",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "sn": {
+    "main": "index.html"
+  }
+}
