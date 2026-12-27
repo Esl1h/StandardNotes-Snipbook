@@ -324,7 +324,6 @@ export default function Workspace(props: WorkspaceProps) {
               </button>
               <button
                 type="button"
-                className="primary"
                 aria-label="Copy"
                 title="Copy the note, filled"
                 onClick={() => void copy(text, 'Note')}

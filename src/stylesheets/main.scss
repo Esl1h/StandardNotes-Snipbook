@@ -50,12 +50,6 @@ button {
     cursor: default;
     opacity: 0.4;
   }
-
-  &.primary {
-    background-color: var(--sn-stylekit-info-color);
-    border-color: var(--sn-stylekit-info-color);
-    color: var(--sn-stylekit-info-contrast-color);
-  }
 }
 
 .note-status {
@@ -131,7 +125,7 @@ button {
     width: 30px;
   }
 
-  button:not(.primary),
+  button,
   .icon-select {
     background-color: transparent;
 
