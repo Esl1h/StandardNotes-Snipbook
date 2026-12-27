@@ -17,7 +17,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - Floating bar, theme menu and themed UI
 - Convert between JSON and YAML
 - Detect and check INI files
+- Check TOML syntax
+- Optional Vim mode
 
 ### Documentation
 
 - Install guide, policies and decisions
+- Update the changelog
