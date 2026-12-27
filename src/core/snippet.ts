@@ -8,14 +8,23 @@ const BLOCK = /^[ \t]*(?:#|\/\/|--|;)[ \t]*%%[ \t]*(.*)$/;
 export interface Variable {
   name: string;
   fallback: string;
+  /** From `{{name=a|b|c}}`; the first is the default. */
+  options?: string[];
 }
+
+// No spaces around the bars, so a shell pipe in a default stays a default.
+const OPTIONS = /^[^|\s]+(\|[^|\s]+)+$/;
 
 export function findVariables(text: string): Variable[] {
   const found = new Map<string, string>();
   for (const [, name, fallback = ''] of text.matchAll(VARIABLE)) {
     if (!found.get(name)) found.set(name, fallback);
   }
-  return [...found].map(([name, fallback]) => ({ name, fallback }));
+  return [...found].map(([name, raw]) => {
+    if (!OPTIONS.test(raw)) return { name, fallback: raw };
+    const options = raw.split('|');
+    return { name, fallback: options[0], options };
+  });
 }
 
 /**

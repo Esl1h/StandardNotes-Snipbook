@@ -22,7 +22,8 @@ Then pick **Snipbook** as the editor of a note.
 ## Features
 
 1. Syntax highlighting, detected from the content or chosen per note
-2. Variables: `{{host}}` or `{{user=root}}` become fields; **Copy** returns
+2. Variables: `{{host}}`, `{{user=root}}` or `{{env=dev|prod}}` (a list)
+   become fields; **Copy** returns
    the filled text. Typed values stay in memory and are never saved
 3. Blocks: comment lines such as `# %% Backup` or `// %% Deploy` make an
    index with one copy button per block

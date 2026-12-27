@@ -59,3 +59,16 @@ describe('language detection', () => {
     expect(detectLanguage(text)).toBe(language);
   });
 });
+
+describe('variable options', () => {
+  it('reads a list, the first being the default', () => {
+    const [env] = findVariables('{{env=dev|prod}}');
+    expect(env).toEqual({ name: 'env', fallback: 'dev', options: ['dev', 'prod'] });
+    expect(fillVariables('{{env=dev|prod}}', {})).toBe('dev');
+    expect(fillVariables('{{env=dev|prod}}', { env: 'prod' })).toBe('prod');
+  });
+
+  it('keeps a shell pipe as a plain default', () => {
+    expect(findVariables('{{cmd=ls | wc}}')).toEqual([{ name: 'cmd', fallback: 'ls | wc' }]);
+  });
+});

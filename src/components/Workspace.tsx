@@ -241,19 +241,33 @@ export default function Workspace(props: WorkspaceProps) {
             {variables.length > 0 && (
               <section>
                 <h2>Variables</h2>
-                {variables.map(({ name, fallback }) => (
-                  <label key={name}>
-                    <span>{name}</span>
-                    <input
-                      value={values[name] ?? ''}
-                      placeholder={fallback}
-                      autoComplete="off"
-                      autoCapitalize="off"
-                      spellCheck={false}
-                      onChange={(event) => setValues({ ...values, [name]: event.target.value })}
-                    />
-                  </label>
-                ))}
+                {variables.map(({ name, fallback, options }) => {
+                  const set = (value: string) => setValues({ ...values, [name]: value });
+                  return (
+                    <label key={name}>
+                      <span>{name}</span>
+                      {options ? (
+                        <select
+                          value={values[name] || fallback}
+                          onChange={(event) => set(event.target.value)}
+                        >
+                          {options.map((option, index) => (
+                            <option key={index}>{option}</option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          value={values[name] ?? ''}
+                          placeholder={fallback}
+                          autoComplete="off"
+                          autoCapitalize="off"
+                          spellCheck={false}
+                          onChange={(event) => set(event.target.value)}
+                        />
+                      )}
+                    </label>
+                  );
+                })}
               </section>
             )}
             {blocks.length > 0 && (
