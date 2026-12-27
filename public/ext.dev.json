@@ -9,5 +9,6 @@
   "url": "http://localhost:3000/index.html",
   "download_url": "",
   "latest_url": "http://localhost:3000/ext.dev.json",
-  "marketing_url": "https://github.com/Esl1h/StandardNotes-Snipbook"
+  "marketing_url": "https://github.com/Esl1h/StandardNotes-Snipbook",
+  "thumbnail_url": "http://localhost:3000/logo512.png"
 }
