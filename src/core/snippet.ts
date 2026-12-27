@@ -92,6 +92,11 @@ export function detectLanguage(text: string): string | null {
   }
   // By its opening, so broken JSON is still detected and gets its error shown.
   if (/^\s*(\{\s*["}]|\[\s*["{[\]\d])/.test(text)) return 'JSON';
+  // A section followed by `key=value` with a bare value; TOML quotes its strings.
+  if (/^\s*([#;].*\n\s*)*\[[^\]\n]+\][ \t]*\n/.test(text) && /^[\w.-]+[ \t]*=/m.test(text)) {
+    const toml = /=[ \t]*(["'[{]|true\b|false\b)/.test(text);
+    return toml ? 'TOML' : 'Properties files';
+  }
   // Block markers and leading comments say nothing about the language.
   const code = text.replace(/^[ \t]*(#|\/\/).*\n/gm, '');
   return HINTS.find(([pattern]) => pattern.test(code))?.[1] ?? null;

@@ -32,7 +32,7 @@ Then pick **Snipbook** as the editor of a note.
    deduplicate lines, case, JWT decoding, JSON to YAML and back. All run locally, on the selection
    or the whole note
 7. JSON and YAML: the syntax error marked on its line, and a **Format**
-   button. Variables are accepted as values. XML errors are marked too
+   button. Variables are accepted as values. XML and INI errors are marked too
 
 The floating bar folds away from the button at its end. Its theme menu picks: the app theme, One Dark, GitHub
 Light or Dracula. Indentation guides and bracket colors are always on.

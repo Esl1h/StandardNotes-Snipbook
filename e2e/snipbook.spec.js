@@ -96,3 +96,9 @@ test('the bar folds away and stays folded', async ({ page }) => {
   await frame.getByRole('button', { name: 'Show the bar' }).click();
   await expect(frame.locator('.top-bar')).toBeVisible();
 });
+
+test('marks a broken INI section', async ({ page }) => {
+  const frame = await openHost(page, { text: '[a]\nk=1\n[b\n' });
+  await expect(frame.getByLabel('Language')).toContainText('Auto (Properties files)');
+  await expect(frame.locator('.problem')).toContainText('Line 3');
+});

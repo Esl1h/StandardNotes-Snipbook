@@ -1,13 +1,15 @@
-/** Checking of JSON, YAML and XML, and formatting of the first two, with `{{variables}}`. */
+/** Checking of JSON, YAML, XML and INI, and formatting of the first two, with `{{variables}}`. */
 
 export type Formattable = 'JSON' | 'YAML';
-export type Checkable = Formattable | 'XML';
+// The name `@codemirror/language-data` gives INI files.
+export const INI = 'Properties files';
+export type Checkable = Formattable | 'XML' | typeof INI;
 
 export const isFormattable = (language: string | null): language is Formattable =>
   language === 'JSON' || language === 'YAML';
 
 export const isCheckable = (language: string | null): language is Checkable =>
-  language === 'XML' || isFormattable(language);
+  language === 'XML' || language === INI || isFormattable(language);
 
 export interface Problem {
   /** Offset in the text, or null when the parser gives no position. */
@@ -54,10 +56,38 @@ function checkXml(text: string): Problem | null {
   };
 }
 
+/**
+ * INI has no standard, so this rejects only what no dialect reads: a broken
+ * section header, a value without a key, or words without `=` or `:`.
+ */
+function checkIni(text: string): Problem | null {
+  let from = 0;
+  let continued = false;
+  for (const line of text.split('\n')) {
+    const content = line.trim();
+    const skipped = continued || !content || /^[#;!]/.test(content) || /^\s/.test(line);
+    continued = content.endsWith('\\');
+    if (!skipped) {
+      const message = content.startsWith('[')
+        ? !/^\[[^\]]*(\]|\][ \t]*[#;].*)$/.test(content) && 'Unclosed section header'
+        : /^[=:]/.test(content)
+          ? 'Value without a key'
+          : !/[=:]/.test(content) &&
+            /\s/.test(content) &&
+            !content.startsWith('!') &&
+            'Missing = or :';
+      if (message) return { from, message };
+    }
+    from += line.length + 1;
+  }
+  return null;
+}
+
 export async function checkSyntax(text: string, language: Checkable): Promise<Problem | null> {
   if (!text.trim()) return null;
   const masked = mask(text);
   if (language === 'XML') return checkXml(masked);
+  if (language === INI) return checkIni(masked);
   try {
     // Prettier's JSON parser lets comments and trailing commas through.
     if (language === 'JSON') JSON.parse(masked);

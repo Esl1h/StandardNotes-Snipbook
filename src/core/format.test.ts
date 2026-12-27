@@ -31,6 +31,17 @@ describe('XML', () => {
   });
 });
 
+describe('INI', () => {
+  it('accepts sections, comments, bare keys and continuations', async () => {
+    const text = '; c\n[a b]\nk={{v}}\nskip-name-resolve\nExecStart=a \\\n  b c\n';
+    expect(await checkSyntax(text, 'Properties files')).toBeNull();
+  });
+
+  it.each(['[a\nk=1', '[a]\n=1', '[a]\nsome words'])('rejects %j', async (text) => {
+    expect(await checkSyntax(text, 'Properties files')).not.toBeNull();
+  });
+});
+
 describe('formatText', () => {
   it('formats JSON and keeps variables as written', async () => {
     expect(await formatText('{"a":{{n=1}},"b":"x-{{host}}"}', 'JSON')).toBe(
