@@ -30,7 +30,7 @@ searchable, exportable and portable.
 | Syntax highlighting for many languages   | 140+ languages, loaded when used, detected from the content       |
 | Set as Default language                  | Command palette, **Set current language as default**              |
 | Vim mode                                 | Command palette, **Toggle Vim mode**, with an `Esc` key on phones |
-| Search, match highlighting, jump to line | `Ctrl/Cmd+F`, `Ctrl/Cmd+Alt+G`                                    |
+| Search, match highlighting, jump to line | `Ctrl/Cmd+F` or `Alt+F`, `Ctrl/Cmd+Alt+G`                         |
 | Line numbers and line wrap               | Line numbers, and a wrap switch                                   |
 | Spell check set per note                 | Follows the same switch                                           |
 

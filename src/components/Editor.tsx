@@ -10,7 +10,12 @@ import {
 } from '@codemirror/language';
 import { languages } from '@codemirror/language-data';
 import { linter, lintGutter } from '@codemirror/lint';
-import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search';
+import {
+  highlightSelectionMatches,
+  openSearchPanel,
+  search,
+  searchKeymap,
+} from '@codemirror/search';
 import { Annotation, Compartment, EditorState, Transaction } from '@codemirror/state';
 import {
   crosshairCursor,
@@ -122,6 +127,8 @@ export default function Editor(props: EditorProps) {
           EditorView.contentAttributes.of({ 'aria-label': 'Code', tabindex: '0' }),
           keymap.of([
             ...closeBracketsKeymap,
+            // The search shortcut of the stock Code editor.
+            { key: 'Alt-f', run: openSearchPanel },
             ...searchKeymap,
             ...foldKeymap,
             ...defaultKeymap,

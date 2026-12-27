@@ -193,3 +193,9 @@ test('a ThemeMirror theme colors the code and the chrome', async ({ page }) => {
   await expect(frame.locator('.cm-editor')).toHaveCSS('background-color', 'rgb(0, 37, 75)');
   await expect(frame.locator('.workspace')).toHaveCSS('background-color', 'rgb(0, 37, 75)');
 });
+
+test('Alt+F opens the search, as in Code', async ({ page }) => {
+  const frame = await openHost(page, { text: 'x' });
+  await frame.getByRole('textbox', { name: 'Code' }).press('Alt+f');
+  await expect(frame.locator('.cm-search')).toBeVisible();
+});
