@@ -4,6 +4,7 @@ import type { EditorView } from '@codemirror/view';
 import { copyText } from '../core/clipboard';
 import { formatText, isFormattable } from '../core/format';
 import { detectLanguage, fillVariables, findBlocks, findVariables } from '../core/snippet';
+import { THEMES } from '../core/themes';
 import { decodeJwt, TRANSFORMS } from '../core/transforms';
 import Editor, { type Cursor } from './Editor';
 import KeyBar from './KeyBar';
@@ -21,9 +22,11 @@ interface WorkspaceProps {
   /** `auto`, `plain` or a language name. */
   language: string;
   wrap: boolean;
+  theme: string;
   onChange: (text: string) => void;
   onLanguage: (language: string) => void;
   onWrap: (wrap: boolean) => void;
+  onTheme: (theme: string) => void;
 }
 
 export default function Workspace(props: WorkspaceProps) {
@@ -110,6 +113,10 @@ export default function Workspace(props: WorkspaceProps) {
       : TRANSFORMS.map(({ name, run }) => ({ name, run: () => transform(name, run) }))),
     { name: 'Decode JWT', run: showJwt },
     { name: 'Toggle line wrap', run: () => props.onWrap(!wrap) },
+    ...Object.entries(THEMES).map(([key, { label }]) => ({
+      name: `Theme: ${label}`,
+      run: () => props.onTheme(key),
+    })),
     { name: 'Copy note', run: () => void copy(text, 'Note') },
   ];
 
@@ -174,6 +181,7 @@ export default function Workspace(props: WorkspaceProps) {
           readOnly={locked}
           language={active}
           wrap={wrap}
+          theme={props.theme}
           onChange={props.onChange}
           onCursor={setCursor}
           onProblem={setProblem}

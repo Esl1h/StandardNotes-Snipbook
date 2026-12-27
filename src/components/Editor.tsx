@@ -5,10 +5,8 @@ import {
   bracketMatching,
   foldGutter,
   foldKeymap,
-  HighlightStyle,
   indentOnInput,
   LanguageDescription,
-  syntaxHighlighting,
 } from '@codemirror/language';
 import { languages } from '@codemirror/language-data';
 import { linter, lintGutter } from '@codemirror/lint';
@@ -23,48 +21,11 @@ import {
   lineNumbers,
   rectangularSelection,
 } from '@codemirror/view';
-import { tags } from '@lezer/highlight';
+import { bracketColors, indentGuides, themeExtension } from './editorStyle';
 import { checkSyntax, isCheckable, type Checkable } from '../core/format';
 
 /** Marks transactions that sync the view with the prop, so they are not saved back. */
 const External = Annotation.define<boolean>();
-
-// Token colors from the theme variables, leaned toward the text color so
-// they stay readable on light and dark themes.
-const tone = (color: string) =>
-  `color-mix(in srgb, var(--sn-stylekit-${color}-color) 60%, var(--sn-stylekit-foreground-color))`;
-
-const highlight = HighlightStyle.define([
-  { tag: [tags.keyword, tags.tagName], color: 'var(--sn-stylekit-info-color)', fontWeight: '600' },
-  { tag: [tags.string, tags.regexp], color: tone('success') },
-  { tag: [tags.number, tags.atom, tags.bool], color: tone('warning') },
-  { tag: [tags.propertyName, tags.attributeName, tags.variableName], color: tone('info') },
-  { tag: [tags.typeName, tags.className], color: tone('danger') },
-  { tag: [tags.comment, tags.meta], color: 'var(--muted)', fontStyle: 'italic' },
-]);
-
-const theme = EditorView.theme({
-  '&': {
-    height: '100%',
-    backgroundColor:
-      'var(--sn-stylekit-editor-background-color, var(--sn-stylekit-background-color))',
-    color: 'var(--sn-stylekit-editor-foreground-color, var(--sn-stylekit-foreground-color))',
-    fontSize: 'var(--sn-stylekit-font-size-editor)',
-  },
-  '&.cm-focused': { outline: 'none' },
-  '.cm-scroller': { fontFamily: 'var(--sn-stylekit-monospace-font, monospace)' },
-  '.cm-gutters': {
-    backgroundColor: 'transparent',
-    border: 'none',
-    color: 'var(--muted)',
-  },
-  '.cm-cursor': { borderLeftColor: 'var(--sn-stylekit-foreground-color)' },
-  '.cm-selectionBackground, &.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground':
-    { backgroundColor: 'color-mix(in srgb, var(--sn-stylekit-info-color) 30%, transparent)' },
-  '.cm-activeLine': {
-    backgroundColor: 'color-mix(in srgb, var(--sn-stylekit-info-color) 8%, transparent)',
-  },
-});
 
 export interface Cursor {
   line: number;
@@ -79,6 +40,8 @@ interface EditorProps {
   /** A name from `@codemirror/language-data`, or null for plain text. */
   language: string | null;
   wrap: boolean;
+  /** A key of `THEMES`. */
+  theme: string;
   onChange: (text: string) => void;
   onCursor: (cursor: Cursor) => void;
   onView: (view: EditorView | null) => void;
@@ -107,13 +70,14 @@ const syntaxCheck = (language: Checkable, report: (problem: string) => void) => 
 ];
 
 export default function Editor(props: EditorProps) {
-  const { text, epoch, readOnly, language, wrap } = props;
+  const { text, epoch, readOnly, language, wrap, theme } = props;
   const parent = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const slots = useRef({
     locked: new Compartment(),
     language: new Compartment(),
     wrap: new Compartment(),
+    theme: new Compartment(),
   });
   const latest = useRef(props);
   useEffect(() => {
@@ -138,8 +102,9 @@ export default function Editor(props: EditorProps) {
           closeBrackets(),
           highlightActiveLine(),
           highlightSelectionMatches(),
-          syntaxHighlighting(highlight),
-          theme,
+          slots.current.theme.of(themeExtension(latest.current.theme)),
+          indentGuides,
+          bracketColors,
           search({ top: true }),
           slots.current.locked.of(lockedState(latest.current.readOnly)),
           slots.current.language.of([]),
@@ -195,6 +160,12 @@ export default function Editor(props: EditorProps) {
       effects: slots.current.wrap.reconfigure(wrap ? EditorView.lineWrapping : []),
     });
   }, [wrap, epoch]);
+
+  useEffect(() => {
+    viewRef.current?.dispatch({
+      effects: slots.current.theme.reconfigure(themeExtension(theme)),
+    });
+  }, [theme, epoch]);
 
   // Grammars are separate chunks, fetched only for the language in use.
   useEffect(() => {

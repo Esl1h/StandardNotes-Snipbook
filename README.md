@@ -18,6 +18,9 @@ The note stays plain text.
 7. JSON and YAML: the syntax error marked on its line, and a **Format**
    button. Variables are accepted as values. XML errors are marked too
 
+The palette also picks the syntax theme: the app theme, One Dark, GitHub
+Light or Dracula. Indentation guides and bracket colors are always on.
+
 ## Development
 
 ```sh

@@ -76,3 +76,13 @@ test('the command palette transforms the note', async ({ page }) => {
   await frame.getByRole('combobox', { name: 'Search commands' }).press('Enter');
   await expect.poll(async () => (await hostLogs(page, 'save-items')).at(-1)?.text).toBe('a\nb');
 });
+
+test('a picked theme colors the editor and is remembered', async ({ page }) => {
+  const frame = await openHost(page, { text: '{"a": [1]}' });
+  await frame.getByRole('button', { name: 'Commands' }).click();
+  await frame.getByRole('option', { name: 'Theme: Dracula' }).click();
+  await expect(frame.locator('.cm-editor')).toHaveCSS('background-color', 'rgb(40, 42, 54)');
+  await expect(frame.locator('.bracket-1').first()).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.componentData.theme)).toBe('dracula');
+  expect(await hostLogs(page, 'save-items')).toHaveLength(0);
+});

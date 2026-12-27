@@ -95,9 +95,11 @@ export default class App extends React.Component<Record<string, never>, AppState
           mobile={mobile}
           language={this.preference(languageKey, AUTO)}
           wrap={this.preference('wrap', 'true') === 'true'}
+          theme={this.preference('theme', 'app')}
           onChange={this.handleChange}
           onLanguage={(language) => this.setPreference(languageKey, language)}
           onWrap={(wrap) => this.setPreference('wrap', String(wrap))}
+          onTheme={(theme) => this.setPreference('theme', theme)}
         />
       </ErrorBoundary>
     );
