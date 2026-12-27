@@ -59,3 +59,49 @@ describe('ComponentRelay.releaseSavedPayloads', () => {
     expect(message.data).toEqual({ uuid: 'n1' });
   });
 });
+
+/** A registered relay, the messages it posted, and a way to answer them. */
+const connect = () => {
+  vi.useFakeTimers();
+  const posted: any[] = [];
+  vi.spyOn(window.parent, 'postMessage').mockImplementation((message: any) => void posted.push(message));
+  const relay = new ComponentRelay({ targetWindow: window, handleRequestForContentHeight: () => undefined });
+  const host = (data: object) =>
+    window.dispatchEvent(new MessageEvent('message', { data, origin: 'null', source: window.parent }));
+  let current: any;
+  relay.streamContextItem((item) => (current = item));
+  host(registered);
+  const stream = posted.find((message) => message.action === 'stream-context-item');
+  return {
+    relay,
+    saves: () => posted.filter((message) => message.action === 'save-items'),
+    open: (uuid: string) => host({ action: 'reply', original: stream, data: { item: { uuid, content: {} } } }),
+    reply: (original: any) => host({ action: 'reply', original, data: {} }),
+    save: () => {
+      relay.saveItemWithPresave(current, () => {});
+      vi.advanceTimersByTime(250);
+    },
+    edit: () => relay.saveItemWithPresave(current, () => {}),
+    close: () => {
+      relay.deinit();
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    },
+  };
+};
+
+describe('ComponentRelay saving', () => {
+  it('does not send a note again after switching away from it', () => {
+    const host = connect();
+    host.open('A');
+    host.edit();
+    host.open('B');
+    host.save();
+    expect(host.saves().map((message) => message.data.items.map((item: any) => item.uuid))).toEqual([
+      ['A'],
+      ['B'],
+    ]);
+    host.saves().forEach(host.reply);
+    host.close();
+  });
+});
