@@ -37,6 +37,9 @@ Then pick **Snipbook** as the editor of a note.
 The floating bar folds away from the button at its end. Its theme menu picks: the app theme, One Dark, GitHub
 Light or Dracula. Indentation guides and bracket colors are always on.
 
+Vim mode is optional (the **Vim** button), with an `Esc` key on phones. It
+is off on locked notes.
+
 ## Development
 
 ```sh

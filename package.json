@@ -36,6 +36,7 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.2",
     "@lezer/highlight": "^1.2.5",
+    "@replit/codemirror-vim": "^6.4.0",
     "@standardnotes/stylekit": "^5.29.3",
     "prettier": "^3.10.3",
     "react": "^18.3.1",

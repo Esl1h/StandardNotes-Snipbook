@@ -33,7 +33,7 @@ const type = (view: EditorView, symbol: string) => {
 };
 
 /** The keys a phone keyboard hides, one tap away above it. */
-export default function KeyBar({ view }: { view: () => EditorView | null }) {
+export default function KeyBar({ view, vim }: { view: () => EditorView | null; vim: boolean }) {
   const run = (action: (view: EditorView) => unknown) => () => {
     const current = view();
     if (current) action(current);
@@ -46,6 +46,20 @@ export default function KeyBar({ view }: { view: () => EditorView | null }) {
       aria-label="Code keys"
       onPointerDown={(event) => event.preventDefault()}
     >
+      {vim && (
+        // Phone keyboards have no Escape, and Vim cannot do without it.
+        <button
+          type="button"
+          onClick={run((current) => {
+            void import('@replit/codemirror-vim').then(({ getCM, Vim }) => {
+              const editor = getCM(current);
+              if (editor) Vim.handleKey(editor, '<Esc>', 'user');
+            });
+          })}
+        >
+          Esc
+        </button>
+      )}
       {COMMANDS.map(([label, name, command]) => (
         <button key={name} type="button" aria-label={name} onClick={run(command)}>
           {label}

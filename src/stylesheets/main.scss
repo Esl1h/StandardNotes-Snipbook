@@ -344,3 +344,14 @@ button {
     justify-content: flex-end;
   }
 }
+
+// The Vim mode line and command prompt follow the theme.
+.cm-vim-panel {
+  background-color: var(--sn-stylekit-contrast-background-color);
+  color: var(--sn-stylekit-foreground-color);
+
+  input {
+    border: none;
+    padding: 0;
+  }
+}

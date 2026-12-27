@@ -40,6 +40,7 @@ interface EditorProps {
   /** A name from `@codemirror/language-data`, or null for plain text. */
   language: string | null;
   wrap: boolean;
+  vim: boolean;
   /** A key of `THEMES`. */
   theme: string;
   onChange: (text: string) => void;
@@ -70,7 +71,7 @@ const syntaxCheck = (language: Checkable, report: (problem: string) => void) => 
 ];
 
 export default function Editor(props: EditorProps) {
-  const { text, epoch, readOnly, language, wrap, theme } = props;
+  const { text, epoch, readOnly, language, wrap, theme, vim } = props;
   const parent = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const slots = useRef({
@@ -78,6 +79,7 @@ export default function Editor(props: EditorProps) {
     language: new Compartment(),
     wrap: new Compartment(),
     theme: new Compartment(),
+    vim: new Compartment(),
   });
   const latest = useRef(props);
   useEffect(() => {
@@ -90,6 +92,7 @@ export default function Editor(props: EditorProps) {
       state: EditorState.create({
         doc: latest.current.text,
         extensions: [
+          slots.current.vim.of([]),
           lineNumbers(),
           foldGutter(),
           history(),
@@ -166,6 +169,27 @@ export default function Editor(props: EditorProps) {
       effects: slots.current.theme.reconfigure(themeExtension(theme)),
     });
   }, [theme, epoch]);
+
+  // Off on a locked note: Vim commands edit even a read only document.
+  useEffect(() => {
+    let stale = false;
+    const apply = (extension: Parameters<Compartment['reconfigure']>[0]) => {
+      if (!stale) {
+        viewRef.current?.dispatch({ effects: slots.current.vim.reconfigure(extension) });
+      }
+    };
+    if (!vim || readOnly) {
+      apply([]);
+    } else {
+      import('@replit/codemirror-vim').then(
+        (module) => apply(module.vim({ status: true })),
+        (error: unknown) => console.error('Could not load the Vim mode:', error)
+      );
+    }
+    return () => {
+      stale = true;
+    };
+  }, [vim, readOnly, epoch]);
 
   // Grammars are separate chunks, fetched only for the language in use.
   useEffect(() => {

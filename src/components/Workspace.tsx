@@ -27,6 +27,8 @@ interface WorkspaceProps {
   /** `auto`, `plain` or a language name. */
   language: string;
   wrap: boolean;
+  vim: boolean;
+  onVim: (vim: boolean) => void;
   theme: string;
   /** The floating bar is shown. */
   bar: boolean;
@@ -38,7 +40,7 @@ interface WorkspaceProps {
 }
 
 export default function Workspace(props: WorkspaceProps) {
-  const { text, locked, mobile, language, wrap, bar } = props;
+  const { text, locked, mobile, language, wrap, vim, bar } = props;
   const view = useRef<EditorView | null>(null);
   const [cursor, setCursor] = useState<Cursor>({ line: 1, column: 1 });
   const [panel, setPanel] = useState(!mobile);
@@ -123,6 +125,7 @@ export default function Workspace(props: WorkspaceProps) {
       ? []
       : TEXT_TOOLS.map(({ name, run }) => ({ name, run: () => transform(name, run) }))),
     { name: 'Decode JWT', run: showJwt },
+    { name: 'Toggle Vim mode', run: () => props.onVim(!vim) },
     { name: 'Toggle line wrap', run: () => props.onWrap(!wrap) },
     { name: 'Copy note', run: () => void copy(text, 'Note') },
   ];
@@ -180,6 +183,9 @@ export default function Workspace(props: WorkspaceProps) {
               <button type="button" aria-pressed={wrap} onClick={() => props.onWrap(!wrap)}>
                 Wrap
               </button>
+              <button type="button" aria-pressed={vim} onClick={() => props.onVim(!vim)}>
+                Vim
+              </button>
               <button
                 type="button"
                 disabled={!hasPanel}
@@ -220,6 +226,7 @@ export default function Workspace(props: WorkspaceProps) {
             readOnly={locked}
             language={active}
             wrap={wrap}
+            vim={vim}
             theme={props.theme}
             onChange={props.onChange}
             onCursor={setCursor}
@@ -273,7 +280,7 @@ export default function Workspace(props: WorkspaceProps) {
           </aside>
         )}
       </div>
-      {mobile && !locked && <KeyBar view={() => view.current} />}
+      {mobile && !locked && <KeyBar view={() => view.current} vim={vim} />}
       {palette && <Palette commands={commands} onClose={() => setPalette(false)} />}
       {result && (
         <div className="backdrop">
