@@ -29,10 +29,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - Add the ThemeMirror themes
 - Icons in the floating bar
 - Open the search with Alt+F
+- Restore the caret and scroll to end
+- Keep the languages of the Code editor
+- Settings, autocomplete, minimap and Emacs
 
 ### Fixed
 
 - Line numbers drift when the bar folds
+- The phone Tab key accepts a suggestion
 
 ### Documentation
 
@@ -42,3 +46,5 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - Update the changelog
 - Rewrite the readme
 - Update the changelog
+- Refresh screenshots and changelog
+- Describe the new features
