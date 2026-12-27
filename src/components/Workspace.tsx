@@ -86,8 +86,11 @@ export default function Workspace(props: WorkspaceProps) {
   const secret = useMemo(() => findSecret(text), [text]);
   const hasPanel = variables.length > 0 || blocks.length > 0;
 
-  const copy = async (source: string, label: string) => {
-    const copied = await copyText(fillVariables(source, values, variables));
+  const copy = (source: string, label: string) =>
+    put(fillVariables(source, values, variables), label);
+
+  const put = async (value: string, label: string) => {
+    const copied = await copyText(value);
     setStatus(copied ? `${label} copied` : 'The app did not allow copying');
   };
 
@@ -445,7 +448,7 @@ export default function Workspace(props: WorkspaceProps) {
             {result.note && <p>{result.note}</p>}
             <pre>{result.text}</pre>
             <div className="actions">
-              <button type="button" onClick={() => void copyText(result.text)}>
+              <button type="button" onClick={() => void put(result.text, result.title)}>
                 Copy
               </button>
               <button type="button" autoFocus onClick={() => setResult(undefined)}>

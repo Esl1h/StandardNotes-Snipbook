@@ -274,3 +274,11 @@ test('a change from another device keeps the caret in place', async ({ page }) =
   await expect(code).toContainText('zero');
   await expect(frame.locator('.status-bar')).toContainText('Ln 3, Col 4');
 });
+
+test('copying a generated value says so', async ({ page }) => {
+  const frame = await openHost(page, { text: 'x' });
+  await frame.getByRole('button', { name: 'Commands' }).click();
+  await frame.getByRole('option', { name: 'Generate UUID' }).click();
+  await frame.getByRole('dialog').getByRole('button', { name: 'Copy' }).click();
+  await expect(frame.getByRole('status')).toHaveText('UUID copied');
+});
