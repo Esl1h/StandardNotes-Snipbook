@@ -42,6 +42,8 @@ interface EditorProps {
   wrap: boolean;
   vim: boolean;
   spellcheck: boolean;
+  /** Whether the floating bar covers the top of the editor, padding the text. */
+  bar: boolean;
   /** A key of `THEMES`. */
   theme: string;
   onChange: (text: string) => void;
@@ -74,7 +76,7 @@ const syntaxCheck = (language: Checkable, report: (problem: string) => void) => 
 const spellchecking = (on: boolean) => EditorView.contentAttributes.of({ spellcheck: String(on) });
 
 export default function Editor(props: EditorProps) {
-  const { text, epoch, readOnly, language, wrap, theme, vim, spellcheck } = props;
+  const { text, epoch, readOnly, language, wrap, theme, vim, spellcheck, bar } = props;
   const parent = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const slots = useRef({
@@ -180,6 +182,12 @@ export default function Editor(props: EditorProps) {
       effects: slots.current.spellcheck.reconfigure(spellchecking(spellcheck)),
     });
   }, [spellcheck, epoch]);
+
+  // The padding comes from a class outside the editor, which CodeMirror does
+  // not watch: without a new measure the line numbers stay where they were.
+  useEffect(() => {
+    viewRef.current?.requestMeasure();
+  }, [bar]);
 
   // Off on a locked note: Vim commands edit even a read only document.
   useEffect(() => {

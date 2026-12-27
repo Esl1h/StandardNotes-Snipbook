@@ -294,6 +294,7 @@ export default function Workspace(props: WorkspaceProps) {
             wrap={wrap}
             vim={vim}
             spellcheck={props.spellcheck}
+            bar={bar}
             theme={props.theme}
             onChange={props.onChange}
             onCursor={setCursor}

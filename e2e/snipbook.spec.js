@@ -168,3 +168,20 @@ test('follows the spell check switch and opens new notes in the default language
   await frame.getByRole('option', { name: 'Set current language as default' }).click();
   await expect.poll(() => page.evaluate(() => window.componentData.language)).toBe('Go');
 });
+
+test('line numbers stay beside their lines when the bar folds', async ({ page }) => {
+  const frame = await openHost(page, { text: 'a\nb\nc' });
+  const misalignment = async () => {
+    const line = await frame.locator('.cm-line').first().boundingBox();
+    const number = await frame
+      .locator('.cm-lineNumbers .cm-gutterElement')
+      .filter({ hasText: /^1$/ })
+      .boundingBox();
+    return Math.round(Math.abs(line.y - number.y));
+  };
+  await expect.poll(misalignment).toBe(0);
+  await frame.getByRole('button', { name: 'Hide the bar' }).click();
+  await expect.poll(misalignment).toBe(0);
+  await frame.getByRole('button', { name: 'Show the bar' }).click();
+  await expect.poll(misalignment).toBe(0);
+});
