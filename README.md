@@ -1,7 +1,23 @@
 # StandardNotes Snipbook
 
+<img src="assets/icon.svg" alt="Snipbook logo" width="140" align="right">
+
 A snippet and code editor for [Standard Notes](https://standardnotes.com).
 The note stays plain text.
+
+![Snipbook with variables and blocks](.github/screenshots/snipbook-app.png)
+
+![Snipbook with the Dracula theme](.github/screenshots/snipbook-dracula.png)
+
+## Install
+
+In Standard Notes, open Preferences > Plugins and paste:
+
+```
+https://esli.cafe/StandardNotes-Snipbook/ext.json
+```
+
+Then pick **Snipbook** as the editor of a note.
 
 ## Features
 
@@ -30,6 +46,20 @@ npm test
 npm run e2e
 npm run build && npm run server   # then install http://localhost:3000/ext.dev.json
 ```
+
+## Releases
+
+```sh
+npm run version:bump -- x.y.z
+npm run changelog -- --tag vx.y.z
+git commit -am "chore(release): vx.y.z"
+git tag -s vx.y.z -m vx.y.z
+git push --follow-tags
+```
+
+The release workflow needs a green CI run for the commit, publishes
+`extension.zip` with checksums and provenance, and deploys GitHub Pages.
+Check a download with `gh attestation verify extension.zip -R Esl1h/StandardNotes-Snipbook`.
 
 ## License
 
