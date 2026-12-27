@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] - 2026-12-27
+
+### Fixed
+
+- Never save the text into the next note
+- Do not resend a note after switching
+- Keep the indentation of a copied block
+- Refuse conversions that change numbers
+- Keep the caret on a change from elsewhere
+- Confirm the copy of a generated value
+
+### Performance
+
+- Drop the messages already answered
+
 ## [0.1.1] - 2026-12-27
 
 ### Documentation
