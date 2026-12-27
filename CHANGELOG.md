@@ -13,3 +13,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - Mark XML syntax errors
 - Command palette with local text tools
 - Themes, indent guides and bracket colors
+- Add the plugin icon
+- Floating bar, theme menu and themed UI
+- Convert between JSON and YAML
+- Detect and check INI files
+
+### Documentation
+
+- Install guide, policies and decisions
