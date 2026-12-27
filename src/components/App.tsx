@@ -1,5 +1,6 @@
 import React from 'react';
 import type { EditorView } from '@codemirror/view';
+import { fromCodeMode } from '../core/languages';
 import { NoteBridge } from '../core/noteBridge';
 import ErrorBoundary from './ErrorBoundary';
 import Workspace, { AUTO } from './Workspace';
@@ -113,6 +114,8 @@ export default class App extends React.Component<Record<string, never>, AppState
       this.bridge.environment === 'mobile' ||
       ['ios', 'android'].includes(this.bridge.platform ?? '');
     const languageKey = `language:${noteId}`;
+    // The choice made here, else the one made in Code, else the default.
+    const inherited = this.bridge.codeLanguage && fromCodeMode(this.bridge.codeLanguage);
     return (
       <ErrorBoundary rawText={text} onRawTextChange={this.handleChange} resetKey={epoch}>
         <Workspace
@@ -122,7 +125,7 @@ export default class App extends React.Component<Record<string, never>, AppState
           epoch={epoch}
           locked={locked}
           mobile={mobile}
-          language={this.preference(languageKey, this.preference('language', AUTO))}
+          language={this.preference(languageKey, inherited || this.preference('language', AUTO))}
           spellcheck={this.state.spellcheck}
           onDefaultLanguage={(language) => this.setPreference('language', language)}
           wrap={this.preference('wrap', 'true') === 'true'}

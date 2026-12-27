@@ -33,7 +33,10 @@ const HOST_HTML = `<!doctype html>
           text,
           title: 'note',
           spellcheck,
-          appData: { 'org.standardnotes.sn': { locked } },
+          appData: {
+            'org.standardnotes.sn': { locked },
+            'org.standardnotes.sn.components': window.__components,
+          },
         },
         clientData: {},
         isMetadataUpdate,

@@ -1,5 +1,5 @@
 import { LanguageDescription } from '@codemirror/language';
-import { languages } from '@codemirror/language-data';
+import { languages } from './languages';
 
 // Where the first extension of the language list is not the usual one.
 const EXTENSIONS: Record<string, string> = {

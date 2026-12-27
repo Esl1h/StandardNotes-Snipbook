@@ -209,3 +209,11 @@ test('restores the caret the app remembered and reports where it moves', async (
   await frame.getByRole('textbox', { name: 'Code' }).press('ArrowRight');
   await expect.poll(async () => (await hostLogs(page, 'caret-offset')).length).toBeGreaterThan(0);
 });
+
+test('keeps the language picked for the note in the Code editor', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__components = { 'code-editor-uuid': { mode: 'Django' } };
+  });
+  const frame = await openHost(page, { text: '{% if a %}b{% endif %}' });
+  await expect(frame.getByLabel('Language')).toHaveValue('Django');
+});

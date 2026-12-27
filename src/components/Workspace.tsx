@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { languages } from '@codemirror/language-data';
+import { languages } from '../core/languages';
 import {
   ChevronLeft,
   ChevronRight,

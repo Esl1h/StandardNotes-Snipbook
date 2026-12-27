@@ -8,7 +8,7 @@ import {
   indentOnInput,
   LanguageDescription,
 } from '@codemirror/language';
-import { languages } from '@codemirror/language-data';
+import { languages } from '../core/languages';
 import { linter, lintGutter } from '@codemirror/lint';
 import {
   highlightSelectionMatches,
