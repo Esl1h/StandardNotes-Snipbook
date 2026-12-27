@@ -20,7 +20,11 @@
     "format:check": "prettier --check 'src/**/*.{html,css,scss,js,jsx,ts,tsx,json}' README.md",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "check:build": "node scripts/check-build.mjs"
+    "check:build": "node scripts/check-build.mjs",
+    "version:bump": "node scripts/version-bump.mjs",
+    "version:check": "node scripts/version-bump.mjs --check",
+    "changelog": "sh -c 'git-cliff -o CHANGELOG.md \"$@\" && prettier --write CHANGELOG.md' changelog",
+    "check:lockfile": "node scripts/check-lockfile.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -56,6 +60,14 @@
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.77.0",
     "vite": "^8.3.8",
-    "vitest": "^5.0.3"
+    "vitest": "^5.0.3",
+    "git-cliff": "^2.14.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Esl1h/StandardNotes-Snipbook.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Esl1h/StandardNotes-Snipbook/issues"
   }
 }
