@@ -19,8 +19,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - Detect and check INI files
 - Check TOML syntax
 - Optional Vim mode
+- Variables with a list of options
+- Download the note or a block
+- UUID, password, time and hash tools
+- Warn about secrets written in a note
+- Compare the note with pasted text
+- Format SQL and XML
 
 ### Documentation
 
 - Install guide, policies and decisions
+- Update the changelog
 - Update the changelog
