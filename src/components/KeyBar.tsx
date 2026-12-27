@@ -1,4 +1,4 @@
-import { insertBracket } from '@codemirror/autocomplete';
+import { acceptCompletion, insertBracket } from '@codemirror/autocomplete';
 import {
   cursorCharLeft,
   cursorCharRight,
@@ -14,7 +14,8 @@ import type { EditorView } from '@codemirror/view';
 const SYMBOLS = ['{', '}', '[', ']', '(', ')', '|', '/', '\\', '-', '_', '=', '$', '"', "'", '`'];
 
 const COMMANDS: Array<[string, string, (view: EditorView) => boolean]> = [
-  ['⇥', 'Indent', indentMore],
+  // Like the Tab key: it takes the suggestion when one is open.
+  ['⇥', 'Indent', (view) => acceptCompletion(view) || indentMore(view)],
   ['⇤', 'Outdent', indentLess],
   ['↶', 'Undo', undo],
   ['↷', 'Redo', redo],
