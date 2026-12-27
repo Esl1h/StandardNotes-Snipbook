@@ -1,4 +1,4 @@
-import { checkSyntax, formatText } from './format';
+import { checkSyntax, formatText, jsonToYaml, yamlToJson } from './format';
 
 describe('checkSyntax', () => {
   it.each([
@@ -44,5 +44,18 @@ describe('formatText', () => {
 
   it('fails on broken input, so nothing is replaced', async () => {
     await expect(formatText('{"a":', 'JSON')).rejects.toThrow();
+  });
+});
+
+describe('conversion', () => {
+  it('turns JSON into YAML and back, keeping variables', async () => {
+    const yaml = await jsonToYaml('{"port": {{port=22}}, "host": "{{host}}"}');
+    expect(yaml).toBe('port: {{port=22}}\nhost: "{{host}}"\n');
+    expect(await yamlToJson(yaml)).toBe('{\n  "port": {{port=22}},\n  "host": "{{host}}"\n}\n');
+  });
+
+  it('refuses input that is not in the source format', async () => {
+    await expect(jsonToYaml('a: 1')).rejects.toThrow();
+    await expect(yamlToJson('a: [')).rejects.toThrow();
   });
 });

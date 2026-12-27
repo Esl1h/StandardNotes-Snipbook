@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { languages } from '@codemirror/language-data';
 import type { EditorView } from '@codemirror/view';
 import { copyText } from '../core/clipboard';
-import { formatText, isFormattable } from '../core/format';
+import { formatText, isFormattable, jsonToYaml, yamlToJson } from '../core/format';
 import { detectLanguage, fillVariables, findBlocks, findVariables } from '../core/snippet';
 import { chromeVariables, THEMES } from '../core/themes';
 import { decodeJwt, TRANSFORMS } from '../core/transforms';
@@ -11,6 +11,11 @@ import KeyBar from './KeyBar';
 import Palette, { type Command } from './Palette';
 
 const LANGUAGE_NAMES = languages.map((language) => language.name).sort();
+const TEXT_TOOLS = [
+  { name: 'Convert JSON to YAML', run: jsonToYaml },
+  { name: 'Convert YAML to JSON', run: yamlToJson },
+  ...TRANSFORMS,
+];
 export const AUTO = 'auto';
 export const PLAIN = 'plain';
 
@@ -84,11 +89,14 @@ export default function Workspace(props: WorkspaceProps) {
     return { current, ...range, text: current.state.sliceDoc(range.from, range.to) };
   };
 
-  const transform = (name: string, change: (text: string) => string) => {
+  const transform = async (name: string, change: (text: string) => string | Promise<string>) => {
     const found = target();
     if (!found || locked) return;
+    const before = found.current.state.doc;
     try {
-      const insert = change(found.text);
+      const insert = await change(found.text);
+      // Typing, or another note, while a converter loaded: leave it be.
+      if (view.current !== found.current || found.current.state.doc !== before) return;
       found.current.dispatch({ changes: { from: found.from, to: found.to, insert } });
       found.current.focus();
       setStatus(name);
@@ -113,7 +121,7 @@ export default function Workspace(props: WorkspaceProps) {
       : []),
     ...(locked
       ? []
-      : TRANSFORMS.map(({ name, run }) => ({ name, run: () => transform(name, run) }))),
+      : TEXT_TOOLS.map(({ name, run }) => ({ name, run: () => transform(name, run) }))),
     { name: 'Decode JWT', run: showJwt },
     { name: 'Toggle line wrap', run: () => props.onWrap(!wrap) },
     { name: 'Copy note', run: () => void copy(text, 'Note') },
