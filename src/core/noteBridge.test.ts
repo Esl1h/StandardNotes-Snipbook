@@ -262,11 +262,11 @@ test('does not save into a locked note', () => {
   expect(relay.saveItemWithPresave).not.toHaveBeenCalled();
 });
 
-test('typing before the next note shows its text is not saved into that note', () => {
+test('typing before the next note shows its text goes to the note on screen', () => {
   const { relay, push } = fakeRelay();
   const bridge = new NoteBridge(delegate(), preview, relay);
   push(note('n1', 'first note'));
   push(note('n2', 'second note', { isMetadataUpdate: true }));
   bridge.onEditorValueChanged('first note, edited');
-  expect(relay.saveItemWithPresave).not.toHaveBeenCalled();
+  expect(relay.saveItemWithPresave.mock.calls[0][0].uuid).toBe('n1');
 });
