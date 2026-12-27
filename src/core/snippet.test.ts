@@ -51,6 +51,7 @@ describe('language detection', () => {
     ['# %% Login\nssh {{host}}', 'Shell'],
     ['name: ci\non:\n  push:', 'YAML'],
     ['SELECT * FROM t;', 'SQL'],
+    ['<?xml version="1.0"?>\n<a/>', 'XML'],
     ['just some words', null],
     ['', null],
   ])('%j is %s', (text, language) => {

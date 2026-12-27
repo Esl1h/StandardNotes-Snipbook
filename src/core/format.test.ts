@@ -21,6 +21,16 @@ describe('checkSyntax', () => {
   });
 });
 
+describe('XML', () => {
+  it('accepts a well formed document with variables', async () => {
+    expect(await checkSyntax('<a id="{{id}}">{{body}}</a>', 'XML')).toBeNull();
+  });
+
+  it('reports an unclosed element', async () => {
+    expect(await checkSyntax('<a>\n<b>\n</a>', 'XML')).not.toBeNull();
+  });
+});
+
 describe('formatText', () => {
   it('formats JSON and keeps variables as written', async () => {
     expect(await formatText('{"a":{{n=1}},"b":"x-{{host}}"}', 'JSON')).toBe(

@@ -1,9 +1,13 @@
-/** Checking and formatting of JSON and YAML that may hold `{{variables}}`. */
+/** Checking of JSON, YAML and XML, and formatting of the first two, with `{{variables}}`. */
 
 export type Formattable = 'JSON' | 'YAML';
+export type Checkable = Formattable | 'XML';
 
 export const isFormattable = (language: string | null): language is Formattable =>
   language === 'JSON' || language === 'YAML';
+
+export const isCheckable = (language: string | null): language is Checkable =>
+  language === 'XML' || isFormattable(language);
 
 export interface Problem {
   /** Offset in the text, or null when the parser gives no position. */
@@ -29,9 +33,31 @@ async function prettify(text: string, language: Formattable): Promise<string> {
   return format(text, { parser: 'json', plugins: [babel, estree.default] });
 }
 
-export async function checkSyntax(text: string, language: Formattable): Promise<Problem | null> {
+const offsetOf = (text: string, line: number, column: number) =>
+  text
+    .split('\n')
+    .slice(0, line - 1)
+    .reduce((sum, current) => sum + current.length + 1, column - 1);
+
+/** The browser's own parser; its report is worded differently in each engine. */
+function checkXml(text: string): Problem | null {
+  const failure = new DOMParser()
+    .parseFromString(text, 'application/xml')
+    .querySelector('parsererror');
+  if (!failure) return null;
+  const report = failure.textContent ?? '';
+  const at = /line (?:number )?(\d+)(?:,| at)? column (\d+)/i.exec(report);
+  const reason = /column \d+: *([^\n]+)/i.exec(report)?.[1];
+  return {
+    from: at ? offsetOf(text, Number(at[1]), Number(at[2])) : null,
+    message: reason ?? 'Invalid XML',
+  };
+}
+
+export async function checkSyntax(text: string, language: Checkable): Promise<Problem | null> {
   if (!text.trim()) return null;
   const masked = mask(text);
+  if (language === 'XML') return checkXml(masked);
   try {
     // Prettier's JSON parser lets comments and trailing commas through.
     if (language === 'JSON') JSON.parse(masked);
@@ -42,10 +68,7 @@ export async function checkSyntax(text: string, language: Formattable): Promise<
     // Prettier gives line and column; JSON.parse sometimes only a position.
     const at = (error as { loc?: { start?: { line: number; column: number } } }).loc?.start;
     const position = /at position (\d+)/.exec(message)?.[1];
-    if (at) {
-      const before = masked.split('\n').slice(0, at.line - 1);
-      return { from: before.reduce((sum, line) => sum + line.length + 1, at.column - 1), message };
-    }
+    if (at) return { from: offsetOf(masked, at.line, at.column), message };
     if (position) return { from: Number(position), message };
     if (language === 'JSON') {
       // Neither: Prettier finds most of the places JSON.parse rejects.
@@ -54,11 +77,7 @@ export async function checkSyntax(text: string, language: Formattable): Promise<
       } catch (parseError) {
         const found = (parseError as { loc?: { start?: { line: number; column: number } } }).loc
           ?.start;
-        if (found) {
-          const before = masked.split('\n').slice(0, found.line - 1);
-          const from = before.reduce((sum, line) => sum + line.length + 1, found.column - 1);
-          return { from, message };
-        }
+        if (found) return { from: offsetOf(masked, found.line, found.column), message };
       }
     }
     return { from: null, message };

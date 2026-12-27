@@ -24,7 +24,7 @@ import {
   rectangularSelection,
 } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
-import { checkSyntax, isFormattable, type Formattable } from '../core/format';
+import { checkSyntax, isCheckable, type Checkable } from '../core/format';
 
 /** Marks transactions that sync the view with the prop, so they are not saved back. */
 const External = Annotation.define<boolean>();
@@ -91,7 +91,7 @@ const lockedState = (readOnly: boolean) => [
   EditorView.editable.of(!readOnly),
 ];
 
-const syntaxCheck = (language: Formattable, report: (problem: string) => void) => [
+const syntaxCheck = (language: Checkable, report: (problem: string) => void) => [
   lintGutter(),
   linter(async ({ state }) => {
     const problem = await checkSyntax(state.doc.toString(), language);
@@ -204,7 +204,7 @@ export default function Editor(props: EditorProps) {
         viewRef.current?.dispatch({ effects: slots.current.language.reconfigure(extension) });
       }
     };
-    const checks = isFormattable(language)
+    const checks = isCheckable(language)
       ? syntaxCheck(language, (problem) => {
           if (!stale) latest.current.onProblem(problem);
         })

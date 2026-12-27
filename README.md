@@ -13,7 +13,7 @@ The note stays plain text.
 4. Key bar on phones: indent, undo, arrows and the symbols keyboards hide
 5. Search and replace, multiple cursors, folding, line wrap
 6. JSON and YAML: the syntax error marked on its line, and a **Format**
-   button. Variables are accepted as values
+   button. Variables are accepted as values. XML errors are marked too
 
 ## Development
 

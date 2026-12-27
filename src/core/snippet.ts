@@ -73,6 +73,7 @@ const SHEBANGS: Array<[RegExp, string]> = [
 // First match wins, so the more specific rules come first.
 const HINTS: Array<[RegExp, string]> = [
   [/^FROM \S+/, 'Dockerfile'],
+  [/^\s*<\?xml/, 'XML'],
   [/^\s*<(!doctype|html|div)/i, 'HTML'],
   [/^\s*(SELECT|INSERT INTO|UPDATE|CREATE (TABLE|VIEW|INDEX)|ALTER TABLE)\b/im, 'SQL'],
   [/^package \w+\s*$/m, 'Go'],
