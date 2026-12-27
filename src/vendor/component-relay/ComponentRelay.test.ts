@@ -105,3 +105,18 @@ describe('ComponentRelay saving', () => {
     host.close();
   });
 });
+
+describe('ComponentRelay sent messages', () => {
+  it('keeps only those still waiting for a reply', () => {
+    const host = connect();
+    host.open('A');
+    for (let i = 0; i < 3; i++) {
+      host.save();
+      window.dispatchEvent(new MouseEvent('click'));
+    }
+    host.saves().forEach(host.reply);
+    const kept = (host.relay as unknown as { sentMessages: Array<{ action: string }> }).sentMessages;
+    expect(kept.map((message) => message.action)).toEqual(['stream-context-item']);
+    host.close();
+  });
+});

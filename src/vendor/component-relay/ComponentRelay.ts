@@ -281,6 +281,10 @@ export default class ComponentRelay {
         }
 
         originalMessage?.callback?.(payload.data)
+        // A save is answered once; a stream keeps answering.
+        if (originalMessage.action === ComponentAction.SaveItems) {
+          this.sentMessages.splice(this.sentMessages.indexOf(originalMessage), 1)
+        }
         break
       }
     }
@@ -470,7 +474,10 @@ export default class ComponentRelay {
 
     const sentMessage = JSON.parse(JSON.stringify(message))
     sentMessage.callback = callback
-    this.sentMessages.push(sentMessage)
+    // Only a message with a callback has to be found again, when its reply comes.
+    if (callback) {
+      this.sentMessages.push(sentMessage)
+    }
 
     let postMessagePayload
 

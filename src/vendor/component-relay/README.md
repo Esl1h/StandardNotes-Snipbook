@@ -9,3 +9,4 @@ Changes from upstream:
 - `ComponentRelay.ts` ignores messages whose `event.source` is a window other than `contentWindow.parent` (first line of the message handler), so another window cannot register as the host; a null source stays allowed for the native mobile app. Keep this line when refreshing the vendored copy
 - Caret restoring and scroll to end are ported from upstream commit `632daf1ac731e77bb1bc0ef8db21160868de6048` (the one the stock Code editor pins): `CaretTracker.ts` and `ScrollContainer.ts` are copied as they are, and `ComponentRelay.ts` has `registerCaretHandler`, `registerScrollContainer` and their messages
 - `ComponentRelay.ts` empties `pendingSaveItems` when a note switch flushes a pending save; upstream sends that note again with the next save
+- `ComponentRelay.ts` keeps a sent message only while a reply is expected; upstream keeps them all
