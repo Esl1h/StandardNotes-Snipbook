@@ -65,7 +65,7 @@ you can choose it per note.
    [ThemeMirror](https://thememirror.net), Dracula among them
 5. A floating bar that folds away, and a key bar on phones with indent,
    undo, arrows and the symbols keyboards hide
-6. Optional Vim mode from the command palette, off on locked notes
+6. Optional Vim or Emacs keys, off on locked notes
 
 ### Tools
 

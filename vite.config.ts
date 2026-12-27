@@ -33,12 +33,25 @@ const contentSecurityPolicy = (): Plugin => ({
   ],
 });
 
+// The Emacs package marks the calls that register its keys as free of side
+// effects, so the production build drops them and the mode does nothing.
+const keepEmacsBindings = (): Plugin => ({
+  name: 'keep-emacs-bindings',
+  apply: 'build',
+  transform(code, id) {
+    if (!id.includes('@replit/codemirror-emacs')) return null;
+    const marked = '/*@__PURE__*/EmacsHandler.';
+    if (!code.includes(marked)) this.error('keep-emacs-bindings no longer applies');
+    return { code: code.replaceAll(marked, 'EmacsHandler.'), map: null };
+  },
+});
+
 const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
 
 export default defineConfig({
   base: './',
   define: { __APP_VERSION__: JSON.stringify(version) },
-  plugins: [react(), contentSecurityPolicy()],
+  plugins: [react(), contentSecurityPolicy(), keepEmacsBindings()],
   build: {
     outDir: 'build',
     // Lists every bundled dependency with its license text, shipped in the

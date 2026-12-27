@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { languages } from '../core/languages';
 import {
   ChevronLeft,
@@ -6,11 +6,13 @@ import {
   Copy,
   Palette as PaletteIcon,
   PanelRight,
+  Settings2,
   SquareTerminal,
   WandSparkles,
   WrapText,
 } from 'lucide-react';
 import type { EditorView } from '@codemirror/view';
+import type { Settings } from '../core/settings';
 import { copyText } from '../core/clipboard';
 import { downloadFile, fileNameFor } from '../core/download';
 import { formatText, isFormattable, jsonToYaml, yamlToJson } from '../core/format';
@@ -20,9 +22,11 @@ import { chromeVariables, THEMES } from '../core/themes';
 import { convertTimestamp, newPassword, newUuid, sha256 } from '../core/tools';
 import { decodeJwt, TRANSFORMS } from '../core/transforms';
 import Compare from './Compare';
+import { openLink } from './editorFeatures';
 import Editor, { type Cursor } from './Editor';
 import KeyBar from './KeyBar';
 import Palette, { type Command } from './Palette';
+import SettingsDialog from './SettingsDialog';
 
 const LANGUAGE_NAMES = languages.map((language) => language.name).sort();
 const TEXT_TOOLS = [
@@ -44,8 +48,8 @@ interface WorkspaceProps {
   spellcheck: boolean;
   /** The language notes without a choice of their own open with. */
   onDefaultLanguage: (language: string) => void;
-  vim: boolean;
-  onVim: (vim: boolean) => void;
+  settings: Settings;
+  onSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
   theme: string;
   /** The floating bar is shown. */
   bar: boolean;
@@ -58,7 +62,10 @@ interface WorkspaceProps {
 }
 
 export default function Workspace(props: WorkspaceProps) {
-  const { text, locked, mobile, language, wrap, vim, bar } = props;
+  const { text, locked, mobile, language, wrap, settings, bar } = props;
+  const [configuring, setConfiguring] = useState(false);
+  const toggleKeys = (keys: Settings['keys']) =>
+    props.onSetting('keys', settings.keys === keys ? 'default' : keys);
   const view = useRef<EditorView | null>(null);
   const [cursor, setCursor] = useState<Cursor>({ line: 1, column: 1 });
   const [panel, setPanel] = useState(!mobile);
@@ -201,7 +208,18 @@ export default function Workspace(props: WorkspaceProps) {
         setStatus('Default language saved');
       },
     },
-    { name: 'Toggle Vim mode', run: () => props.onVim(!vim) },
+    { name: 'Settings', run: () => setConfiguring(true) },
+    { name: 'Toggle Vim mode', run: () => toggleKeys('vim') },
+    { name: 'Toggle Emacs mode', run: () => toggleKeys('emacs') },
+    {
+      name: 'Open link at cursor',
+      run: () => {
+        const current = view.current;
+        if (!current || !openLink(current, current.state.selection.main.head)) {
+          setStatus('No link at the cursor');
+        }
+      },
+    },
     { name: 'Toggle line wrap', run: () => props.onWrap(!wrap) },
     { name: 'Copy note', run: () => void copy(text, 'Note') },
     { name: 'Download as file', run: () => download(text, 'snippet') },
@@ -224,7 +242,10 @@ export default function Workspace(props: WorkspaceProps) {
   };
 
   return (
-    <div className="workspace" style={chromeVariables(props.theme)}>
+    <div
+      className="workspace"
+      style={{ ...chromeVariables(props.theme), '--zoom': settings.zoom / 100 } as CSSProperties}
+    >
       {locked && <p className="notice">This note is locked: it can be read, not edited.</p>}
       <div className="body">
         <div className={bar ? 'editor-area with-bar' : 'editor-area'}>
@@ -295,6 +316,14 @@ export default function Workspace(props: WorkspaceProps) {
               </button>
               <button
                 type="button"
+                aria-label="Settings"
+                title="Settings"
+                onClick={() => setConfiguring(true)}
+              >
+                <Settings2 />
+              </button>
+              <button
+                type="button"
                 className="primary"
                 aria-label="Copy"
                 title="Copy the note, filled"
@@ -328,7 +357,7 @@ export default function Workspace(props: WorkspaceProps) {
             readOnly={locked}
             language={active}
             wrap={wrap}
-            vim={vim}
+            settings={settings}
             spellcheck={props.spellcheck}
             bar={bar}
             theme={props.theme}
@@ -407,7 +436,7 @@ export default function Workspace(props: WorkspaceProps) {
           </aside>
         )}
       </div>
-      {mobile && !locked && <KeyBar view={() => view.current} vim={vim} />}
+      {mobile && !locked && <KeyBar view={() => view.current} vim={settings.keys === 'vim'} />}
       {palette && <Palette commands={commands} onClose={() => setPalette(false)} />}
       {result && (
         <div className="backdrop">
@@ -424,6 +453,13 @@ export default function Workspace(props: WorkspaceProps) {
             </div>
           </div>
         </div>
+      )}
+      {configuring && (
+        <SettingsDialog
+          settings={settings}
+          onSetting={props.onSetting}
+          onClose={() => setConfiguring(false)}
+        />
       )}
       {comparing && <Compare note={text} theme={props.theme} onClose={() => setComparing(false)} />}
       <footer className="status-bar">

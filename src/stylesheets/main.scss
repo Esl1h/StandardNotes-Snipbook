@@ -413,3 +413,30 @@ button {
     resize: none;
   }
 }
+
+.dialog.settings {
+  max-width: 320px;
+
+  label {
+    align-items: center;
+    display: flex;
+    font-size: 0.85rem;
+    justify-content: space-between;
+    padding: 2px 4px;
+  }
+}
+
+// The suggestion list and the minimap follow the theme.
+.cm-tooltip {
+  background-color: var(--sn-stylekit-contrast-background-color) !important;
+  border-color: var(--sn-stylekit-border-color) !important;
+  color: var(--sn-stylekit-foreground-color);
+}
+
+.cm-minimap-gutter {
+  background-color: var(--sn-stylekit-contrast-background-color) !important;
+}
+
+.cm-emacs-mode .cm-cursorLayer .cm-cursor {
+  border-left-color: var(--sn-stylekit-info-color);
+}

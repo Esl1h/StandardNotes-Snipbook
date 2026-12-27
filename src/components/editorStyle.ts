@@ -1,5 +1,5 @@
 /** The look of the editor: palette, indentation guides and bracket colors. */
-import { HighlightStyle, syntaxHighlighting, syntaxTree } from '@codemirror/language';
+import { HighlightStyle, indentUnit, syntaxHighlighting, syntaxTree } from '@codemirror/language';
 import { RangeSetBuilder, type Extension } from '@codemirror/state';
 import {
   Decoration,
@@ -37,7 +37,7 @@ export function themeExtension(name: string): Extension {
     EditorView.theme({
       '&': {
         height: '100%',
-        fontSize: 'var(--sn-stylekit-font-size-editor)',
+        fontSize: 'calc(var(--sn-stylekit-font-size-editor) * var(--zoom, 1))',
         '--bracket-1': palette.keyword,
         '--bracket-2': palette.number,
         '--bracket-3': palette.property,
@@ -57,24 +57,25 @@ export function themeExtension(name: string): Extension {
   ];
 }
 
-const INDENT = 2;
 // Beyond this, scanning on every keystroke would be felt while typing.
 const MAX_SCANNED = 100_000;
 
-/** A vertical line at each two columns of leading white space. */
+/** A vertical line at each indentation step of the leading white space. */
 function guides(view: EditorView): DecorationSet {
   const builder = new RangeSetBuilder<Decoration>();
+  const unit = view.state.facet(indentUnit);
+  const step = unit === '\t' ? view.state.tabSize : unit.length;
   for (const { from, to } of view.visibleRanges) {
     for (let at = from; at <= to;) {
       const line = view.state.doc.lineAt(at);
       const space = /^[ \t]*/.exec(line.text)![0];
       const width = space.replace(/\t/g, ' '.repeat(view.state.tabSize)).length;
-      if (width > INDENT) {
+      if (width > step) {
         // The first 6px are the line's own padding; column 0 gets no guide.
         const style =
-          `background-image: repeating-linear-gradient(to right, var(--guide) 0 1px, transparent 1px ${INDENT}ch);` +
-          `background-position: calc(6px + ${INDENT}ch) 0; background-repeat: no-repeat;` +
-          `background-size: ${width - INDENT}ch 100%`;
+          `background-image: repeating-linear-gradient(to right, var(--guide) 0 1px, transparent 1px ${step}ch);` +
+          `background-position: calc(6px + ${step}ch) 0; background-repeat: no-repeat;` +
+          `background-size: ${width - step}ch 100%`;
         builder.add(line.from, line.from, Decoration.line({ attributes: { style } }));
       }
       at = line.to + 1;
@@ -115,6 +116,7 @@ const decorate = (build: (view: EditorView) => DecorationSet) =>
         if (
           update.docChanged ||
           update.viewportChanged ||
+          update.startState.facet(indentUnit) !== update.state.facet(indentUnit) ||
           syntaxTree(update.startState) !== syntaxTree(update.state)
         ) {
           this.decorations = build(update.view);

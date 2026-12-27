@@ -2,6 +2,7 @@ import React from 'react';
 import type { EditorView } from '@codemirror/view';
 import { fromCodeMode } from '../core/languages';
 import { NoteBridge } from '../core/noteBridge';
+import { readSettings } from '../core/settings';
 import ErrorBoundary from './ErrorBoundary';
 import Workspace, { AUTO } from './Workspace';
 
@@ -132,8 +133,8 @@ export default class App extends React.Component<Record<string, never>, AppState
           theme={this.preference('theme', 'app')}
           bar={this.preference('bar', 'true') === 'true'}
           onBar={(bar) => this.setPreference('bar', String(bar))}
-          vim={this.preference('vim', 'false') === 'true'}
-          onVim={(vim) => this.setPreference('vim', String(vim))}
+          settings={readSettings((key) => this.bridge.getPreference(key))}
+          onSetting={(key, value) => this.setPreference(key, String(value))}
           onChange={this.handleChange}
           onLanguage={(language) => this.setPreference(languageKey, language)}
           onWrap={(wrap) => this.setPreference('wrap', String(wrap))}

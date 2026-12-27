@@ -120,7 +120,7 @@ test('Vim mode edits the note and can be turned off', async ({ page }) => {
 });
 
 test('a locked note stays untouched under Vim', async ({ page }) => {
-  const frame = await openHost(page, { text: 'one', locked: true, componentData: { vim: 'true' } });
+  const frame = await openHost(page, { text: 'one', locked: true, componentData: { keys: 'vim' } });
   await expect(frame.getByText('This note is locked')).toBeVisible();
   await expect(frame.locator('.cm-vim-panel')).toHaveCount(0);
 });
@@ -216,4 +216,50 @@ test('keeps the language picked for the note in the Code editor', async ({ page 
   });
   const frame = await openHost(page, { text: '{% if a %}b{% endif %}' });
   await expect(frame.getByLabel('Language')).toHaveValue('Django');
+});
+
+test('settings change the font, indentation, white space and minimap', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const frame = await openHost(page, { text: 'a b', opaqueOrigin: true });
+  const code = frame.getByRole('textbox', { name: 'Code' });
+  const size = () =>
+    frame.locator('.cm-editor').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  const before = await size();
+  await frame.getByRole('button', { name: 'Settings' }).click();
+  await frame.getByLabel('Font size').selectOption('150');
+  await frame.getByLabel('Indentation').selectOption('4');
+  await frame.getByLabel('Show white space').check();
+  await frame.getByLabel('Minimap').check();
+  await frame.getByRole('button', { name: 'Close' }).click();
+  expect(await size()).toBeCloseTo(before * 1.5, 0);
+  await expect(frame.locator('.cm-highlightSpace')).toHaveCount(1);
+  await expect(frame.locator('.cm-minimap-gutter')).toBeVisible();
+  await code.press('Home');
+  await code.press('Tab');
+  await expect.poll(async () => (await hostLogs(page, 'save-items')).at(-1)?.text).toBe('    a b');
+  expect(errors).toEqual([]);
+});
+
+test('Tab accepts a suggestion and Enter still breaks the line', async ({ page }) => {
+  const frame = await openHost(page, { text: 'deployment\n' });
+  await frame.getByRole('textbox', { name: 'Code' }).press('Control+End');
+  await page.keyboard.type('depl');
+  await expect(frame.locator('.cm-tooltip-autocomplete')).toBeVisible();
+  // CodeMirror ignores keys for a moment after the list opens.
+  await page.waitForTimeout(150);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect
+    .poll(async () => (await hostLogs(page, 'save-items')).at(-1)?.text)
+    .toBe('deployment\ndeployment\n');
+});
+
+test('Emacs keys move and kill', async ({ page }) => {
+  const frame = await openHost(page, { text: 'kill me', componentData: { keys: 'emacs' } });
+  await expect(frame.locator('.cm-emacsMode, .cm-emacs-mode').first()).toBeAttached();
+  const code = frame.getByRole('textbox', { name: 'Code' });
+  await code.press('Control+a');
+  await code.press('Control+k');
+  await expect.poll(async () => (await hostLogs(page, 'save-items')).at(-1)?.text).toBe('');
 });

@@ -16,7 +16,13 @@ import {
   search,
   searchKeymap,
 } from '@codemirror/search';
-import { Annotation, Compartment, EditorState, Transaction } from '@codemirror/state';
+import {
+  Annotation,
+  Compartment,
+  EditorState,
+  Transaction,
+  type Extension,
+} from '@codemirror/state';
 import {
   crosshairCursor,
   drawSelection,
@@ -25,7 +31,10 @@ import {
   keymap,
   lineNumbers,
   rectangularSelection,
+  scrollPastEnd,
 } from '@codemirror/view';
+import type { Settings } from '../core/settings';
+import { completion, indentation, keyBindings, links, minimap, whitespace } from './editorFeatures';
 import { bracketColors, indentGuides, themeExtension } from './editorStyle';
 import { checkSyntax, isCheckable, type Checkable } from '../core/format';
 
@@ -45,7 +54,7 @@ interface EditorProps {
   /** A name from `@codemirror/language-data`, or null for plain text. */
   language: string | null;
   wrap: boolean;
-  vim: boolean;
+  settings: Settings;
   spellcheck: boolean;
   /** Whether the floating bar covers the top of the editor, padding the text. */
   bar: boolean;
@@ -83,7 +92,8 @@ const syntaxCheck = (language: Checkable, report: (problem: string) => void) => 
 const spellchecking = (on: boolean) => EditorView.contentAttributes.of({ spellcheck: String(on) });
 
 export default function Editor(props: EditorProps) {
-  const { text, epoch, readOnly, language, wrap, theme, vim, spellcheck, bar } = props;
+  const { text, epoch, readOnly, language, wrap, theme, settings, spellcheck, bar } = props;
+  const { keys, indent, zoom, whitespace: showSpace, minimap: showMap, autocomplete } = settings;
   const parent = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const slots = useRef({
@@ -91,7 +101,11 @@ export default function Editor(props: EditorProps) {
     language: new Compartment(),
     wrap: new Compartment(),
     theme: new Compartment(),
-    vim: new Compartment(),
+    keys: new Compartment(),
+    indent: new Compartment(),
+    whitespace: new Compartment(),
+    completion: new Compartment(),
+    minimap: new Compartment(),
     spellcheck: new Compartment(),
   });
   const latest = useRef(props);
@@ -99,13 +113,36 @@ export default function Editor(props: EditorProps) {
     latest.current = props;
   });
 
+  /** Loads an extension into its slot, unless a newer choice came first. */
+  const loadInto = (slot: Compartment, load: () => Promise<Extension>) => {
+    let stale = false;
+    load().then(
+      (extension) => {
+        if (stale) return;
+        viewRef.current?.dispatch({ effects: slot.reconfigure(extension) });
+        // The minimap draws on the first update after it is created, not before.
+        viewRef.current?.dispatch({});
+      },
+      (error: unknown) => console.error('Could not load an editor feature:', error)
+    );
+    return () => {
+      stale = true;
+    };
+  };
+
   useEffect(() => {
     const view = new EditorView({
       parent: parent.current as HTMLDivElement,
       state: EditorState.create({
         doc: latest.current.text,
         extensions: [
-          slots.current.vim.of([]),
+          slots.current.keys.of([]),
+          slots.current.indent.of(indentation(latest.current.settings.indent)),
+          slots.current.whitespace.of(whitespace(latest.current.settings.whitespace)),
+          slots.current.completion.of(completion(latest.current.settings.autocomplete)),
+          slots.current.minimap.of([]),
+          scrollPastEnd(),
+          links,
           slots.current.spellcheck.of(spellchecking(latest.current.spellcheck)),
           lineNumbers(),
           foldGutter(),
@@ -196,32 +233,29 @@ export default function Editor(props: EditorProps) {
     });
   }, [spellcheck, epoch]);
 
-  // The padding comes from a class outside the editor, which CodeMirror does
-  // not watch: without a new measure the line numbers stay where they were.
+  // Padding and font size are set from outside the editor, which CodeMirror
+  // does not watch: without a new measure the line numbers stay where they were.
   useEffect(() => {
     viewRef.current?.requestMeasure();
-  }, [bar]);
+  }, [bar, zoom]);
 
-  // Off on a locked note: Vim commands edit even a read only document.
   useEffect(() => {
-    let stale = false;
-    const apply = (extension: Parameters<Compartment['reconfigure']>[0]) => {
-      if (!stale) {
-        viewRef.current?.dispatch({ effects: slots.current.vim.reconfigure(extension) });
-      }
-    };
-    if (!vim || readOnly) {
-      apply([]);
-    } else {
-      import('@replit/codemirror-vim').then(
-        (module) => apply(module.vim({ status: true })),
-        (error: unknown) => console.error('Could not load the Vim mode:', error)
-      );
-    }
-    return () => {
-      stale = true;
-    };
-  }, [vim, readOnly, epoch]);
+    viewRef.current?.dispatch({
+      effects: [
+        slots.current.indent.reconfigure(indentation(indent)),
+        slots.current.whitespace.reconfigure(whitespace(showSpace)),
+        slots.current.completion.reconfigure(completion(autocomplete)),
+      ],
+    });
+  }, [indent, showSpace, autocomplete, epoch]);
+
+  // Off on a locked note: Vim and Emacs commands edit even a read only document.
+  useEffect(
+    () => loadInto(slots.current.keys, () => keyBindings(readOnly ? 'default' : keys)),
+    [keys, readOnly, epoch]
+  );
+
+  useEffect(() => loadInto(slots.current.minimap, () => minimap(showMap)), [showMap, epoch]);
 
   // Grammars are separate chunks, fetched only for the language in use.
   useEffect(() => {
