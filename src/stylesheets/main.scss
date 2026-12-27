@@ -246,6 +246,15 @@ button {
     flex: 1;
   }
 
+  .secret {
+    background: none;
+    border: none;
+    color: var(--sn-stylekit-warning-color);
+    font-size: inherit;
+    padding: 0;
+    white-space: nowrap;
+  }
+
   .problem {
     color: var(--sn-stylekit-danger-color);
     min-width: 0;

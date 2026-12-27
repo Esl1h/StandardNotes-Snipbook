@@ -43,6 +43,10 @@ Light or Dracula. Indentation guides and bracket colors are always on.
 Vim mode is optional (the **Vim** button), with an `Esc` key on phones. It
 is off on locked notes.
 
+A warning in the status bar points at what looks like a key, token or
+password written into the note. It is a hint from a few patterns, not a
+guarantee.
+
 ## Development
 
 ```sh

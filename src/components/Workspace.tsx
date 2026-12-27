@@ -4,6 +4,7 @@ import type { EditorView } from '@codemirror/view';
 import { copyText } from '../core/clipboard';
 import { downloadFile, fileNameFor } from '../core/download';
 import { formatText, isFormattable, jsonToYaml, yamlToJson } from '../core/format';
+import { findSecret } from '../core/secrets';
 import { detectLanguage, fillVariables, findBlocks, findVariables } from '../core/snippet';
 import { chromeVariables, THEMES } from '../core/themes';
 import { convertTimestamp, newPassword, newUuid, sha256 } from '../core/tools';
@@ -59,6 +60,7 @@ export default function Workspace(props: WorkspaceProps) {
   const blocks = useMemo(() => findBlocks(text), [text]);
   const detected = useMemo(() => detectLanguage(text), [text]);
   const active = language === AUTO ? detected : language === PLAIN ? null : language;
+  const secret = useMemo(() => findSecret(text), [text]);
   const hasPanel = variables.length > 0 || blocks.length > 0;
 
   const copy = async (source: string, label: string) => {
@@ -377,6 +379,16 @@ export default function Workspace(props: WorkspaceProps) {
           <span className="problem" title={problem}>
             {problem}
           </span>
+        )}
+        {secret && (
+          <button
+            type="button"
+            className="secret"
+            title={`Line ${secret.line} looks like a ${secret.kind}. A {{variable}} keeps it out of the note.`}
+            onClick={() => jump(secret.from)}
+          >
+            ⚠ Secret on line {secret.line}
+          </button>
         )}
         <span>
           Ln {cursor.line}, Col {cursor.column}
