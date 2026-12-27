@@ -9,6 +9,7 @@ import { detectLanguage, fillVariables, findBlocks, findVariables } from '../cor
 import { chromeVariables, THEMES } from '../core/themes';
 import { convertTimestamp, newPassword, newUuid, sha256 } from '../core/tools';
 import { decodeJwt, TRANSFORMS } from '../core/transforms';
+import Compare from './Compare';
 import Editor, { type Cursor } from './Editor';
 import KeyBar from './KeyBar';
 import Palette, { type Command } from './Palette';
@@ -53,6 +54,7 @@ export default function Workspace(props: WorkspaceProps) {
   const [problem, setProblem] = useState('');
 
   const [palette, setPalette] = useState(false);
+  const [comparing, setComparing] = useState(false);
   // Shown beside the note, so what it came from is kept.
   const [result, setResult] = useState<{ title: string; text: string; note?: string }>();
 
@@ -177,6 +179,7 @@ export default function Workspace(props: WorkspaceProps) {
           'The app does not allow hashing here'
         ),
     },
+    { name: 'Compare with pasted text', run: () => setComparing(true) },
     { name: 'Toggle Vim mode', run: () => props.onVim(!vim) },
     { name: 'Toggle line wrap', run: () => props.onWrap(!wrap) },
     { name: 'Copy note', run: () => void copy(text, 'Note') },
@@ -373,6 +376,7 @@ export default function Workspace(props: WorkspaceProps) {
           </div>
         </div>
       )}
+      {comparing && <Compare note={text} theme={props.theme} onClose={() => setComparing(false)} />}
       <footer className="status-bar">
         <span role="status">{status}</span>
         {problem && (

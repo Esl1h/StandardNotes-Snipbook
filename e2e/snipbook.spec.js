@@ -141,3 +141,15 @@ test('a tool shows its result without touching the note', async ({ page }) => {
   await expect(frame.getByRole('dialog', { name: 'SHA-256' })).toContainText('ba7816bf');
   expect(await hostLogs(page, 'save-items')).toHaveLength(0);
 });
+
+test('compares the note with a pasted text without changing it', async ({ page }) => {
+  const frame = await openHost(page, { text: 'same\nnew', opaqueOrigin: true });
+  await frame.getByRole('button', { name: 'Commands' }).click();
+  await frame.getByRole('option', { name: 'Compare with pasted text' }).click();
+  await frame.getByLabel('Text to compare with').fill('same\nold');
+  await frame.getByRole('button', { name: 'Compare', exact: true }).click();
+  const diff = frame.locator('.diff');
+  await expect(diff.locator('.cm-deletedChunk')).toContainText('old');
+  await expect(diff.locator('.cm-changedLine')).toContainText('new');
+  expect(await hostLogs(page, 'save-items')).toHaveLength(0);
+});
