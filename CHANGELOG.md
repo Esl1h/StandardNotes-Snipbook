@@ -26,6 +26,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - Compare the note with pasted text
 - Format SQL and XML
 - Default language and spell check
+- Add the ThemeMirror themes
+- Icons in the floating bar
+- Open the search with Alt+F
 
 ### Fixed
 
@@ -38,3 +41,4 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - Update the changelog
 - Update the changelog
 - Rewrite the readme
+- Update the changelog
