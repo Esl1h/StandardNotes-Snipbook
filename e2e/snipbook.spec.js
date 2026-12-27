@@ -68,3 +68,11 @@ test('marks broken JSON and formats it once fixed, in the sandboxed origin', asy
     .toBe('{ "a": 1 }\n');
   expect(errors).toEqual([]);
 });
+
+test('the command palette transforms the note', async ({ page }) => {
+  const frame = await openHost(page, { text: 'b\na' });
+  await frame.getByRole('textbox', { name: 'Code' }).press('Control+Shift+P');
+  await frame.getByRole('combobox', { name: 'Search commands' }).fill('sort');
+  await frame.getByRole('combobox', { name: 'Search commands' }).press('Enter');
+  await expect.poll(async () => (await hostLogs(page, 'save-items')).at(-1)?.text).toBe('a\nb');
+});

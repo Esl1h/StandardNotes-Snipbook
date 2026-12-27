@@ -1,11 +1,13 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { languages } from '@codemirror/language-data';
 import type { EditorView } from '@codemirror/view';
 import { copyText } from '../core/clipboard';
 import { formatText, isFormattable } from '../core/format';
 import { detectLanguage, fillVariables, findBlocks, findVariables } from '../core/snippet';
+import { decodeJwt, TRANSFORMS } from '../core/transforms';
 import Editor, { type Cursor } from './Editor';
 import KeyBar from './KeyBar';
+import Palette, { type Command } from './Palette';
 
 const LANGUAGE_NAMES = languages.map((language) => language.name).sort();
 export const AUTO = 'auto';
@@ -33,6 +35,10 @@ export default function Workspace(props: WorkspaceProps) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [status, setStatus] = useState('');
   const [problem, setProblem] = useState('');
+
+  const [palette, setPalette] = useState(false);
+  // A result shown beside the note, so the token it came from is kept.
+  const [result, setResult] = useState('');
 
   const variables = useMemo(() => findVariables(text), [text]);
   const blocks = useMemo(() => findBlocks(text), [text]);
@@ -62,6 +68,61 @@ export default function Workspace(props: WorkspaceProps) {
       setStatus('Fix the error before formatting');
     }
   };
+
+  /** The selection, or the whole note when nothing is selected. */
+  const target = () => {
+    const current = view.current;
+    if (!current) return null;
+    const { from, to } = current.state.selection.main;
+    const range = from === to ? { from: 0, to: current.state.doc.length } : { from, to };
+    return { current, ...range, text: current.state.sliceDoc(range.from, range.to) };
+  };
+
+  const transform = (name: string, change: (text: string) => string) => {
+    const found = target();
+    if (!found || locked) return;
+    try {
+      const insert = change(found.text);
+      found.current.dispatch({ changes: { from: found.from, to: found.to, insert } });
+      found.current.focus();
+      setStatus(name);
+    } catch {
+      setStatus(`${name} failed: the text is not in that format`);
+    }
+  };
+
+  const showJwt = () => {
+    const found = target();
+    if (!found) return;
+    try {
+      setResult(decodeJwt(found.text));
+    } catch {
+      setStatus('Select a JWT to decode it');
+    }
+  };
+
+  const commands: Command[] = [
+    ...(isFormattable(active) && !locked
+      ? [{ name: 'Format document', run: () => void format() }]
+      : []),
+    ...(locked
+      ? []
+      : TRANSFORMS.map(({ name, run }) => ({ name, run: () => transform(name, run) }))),
+    { name: 'Decode JWT', run: showJwt },
+    { name: 'Toggle line wrap', run: () => props.onWrap(!wrap) },
+    { name: 'Copy note', run: () => void copy(text, 'Note') },
+  ];
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'p') {
+        event.preventDefault();
+        setPalette(true);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const jump = (offset: number) => {
     view.current?.dispatch({ selection: { anchor: offset }, scrollIntoView: true });
@@ -97,6 +158,9 @@ export default function Workspace(props: WorkspaceProps) {
           onClick={() => setPanel(!panel)}
         >
           Snippets
+        </button>
+        <button type="button" title="Ctrl/Cmd+Shift+P" onClick={() => setPalette(true)}>
+          Commands
         </button>
         <button type="button" className="primary" onClick={() => void copy(text, 'Note')}>
           Copy
@@ -162,6 +226,23 @@ export default function Workspace(props: WorkspaceProps) {
         )}
       </div>
       {mobile && !locked && <KeyBar view={() => view.current} />}
+      {palette && <Palette commands={commands} onClose={() => setPalette(false)} />}
+      {result && (
+        <div className="backdrop">
+          <div className="dialog" role="dialog" aria-label="Decoded JWT">
+            <p>The signature is not verified.</p>
+            <pre>{result}</pre>
+            <div className="actions">
+              <button type="button" onClick={() => void copyText(result)}>
+                Copy
+              </button>
+              <button type="button" autoFocus onClick={() => setResult('')}>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <footer className="status-bar">
         <span role="status">{status}</span>
         {problem && (
