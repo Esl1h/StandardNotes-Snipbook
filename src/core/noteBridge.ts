@@ -148,7 +148,8 @@ export class NoteBridge {
 
   onEditorValueChanged(text: string): void {
     const note = this.note;
-    if (!note || isLocked(note)) {
+    // A metadata stream of the next note can come while the editor still shows this one.
+    if (!note || note.uuid !== this.shownNoteId || isLocked(note)) {
       return;
     }
     this.lastSaved = text;

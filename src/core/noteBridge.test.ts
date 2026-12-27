@@ -261,3 +261,12 @@ test('does not save into a locked note', () => {
 
   expect(relay.saveItemWithPresave).not.toHaveBeenCalled();
 });
+
+test('typing before the next note shows its text is not saved into that note', () => {
+  const { relay, push } = fakeRelay();
+  const bridge = new NoteBridge(delegate(), preview, relay);
+  push(note('n1', 'first note'));
+  push(note('n2', 'second note', { isMetadataUpdate: true }));
+  bridge.onEditorValueChanged('first note, edited');
+  expect(relay.saveItemWithPresave).not.toHaveBeenCalled();
+});
