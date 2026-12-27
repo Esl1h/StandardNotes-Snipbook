@@ -28,17 +28,21 @@ searchable, exportable and portable.
 | ---------------------------------------- | ----------------------------------------------------------------- |
 | CodeMirror 5                             | CodeMirror 6                                                      |
 | Syntax highlighting for many languages   | 140+ languages, loaded when used, detected from the content       |
+| Language of each note                    | Taken over, then kept per note                                    |
+| Caret restored and scroll to end         | The same                                                          |
 | Set as Default language                  | Command palette, **Set current language as default**              |
 | Vim mode                                 | Command palette, **Toggle Vim mode**, with an `Esc` key on phones |
 | Search, match highlighting, jump to line | `Ctrl/Cmd+F` or `Alt+F`, `Ctrl/Cmd+Alt+G`                         |
 | Line numbers and line wrap               | Line numbers, and a wrap switch                                   |
 | Spell check set per note                 | Follows the same switch                                           |
 
-A few template dialects that CodeMirror 5 highlighted have no mode here,
-among them Django, Twig, Smarty, Soy, HAML, ERB, EJS, ASP.NET, JSP,
-reStructuredText and PEG.js. Such a note still opens and edits as text. The
-language picked in Code is not carried over: Snipbook detects it again, and
-you can choose it per note.
+A language already picked in Code for a note is kept. Code's default,
+JavaScript, is not taken over, so that the content can be detected. The
+reopened note also comes back to where the caret was.
+
+Django, Jinja2, Tornado and Twig are highlighted with the Jinja mode, and
+ERB, EJS, ASP.NET, JSP, Smarty and Soy as HTML. HAML, Slim and
+reStructuredText have no mode here: such a note opens and edits as text.
 
 ## Features
 
@@ -66,6 +70,11 @@ you can choose it per note.
 5. A floating bar that folds away, and a key bar on phones with indent,
    undo, arrows and the symbols keyboards hide
 6. Optional Vim or Emacs keys, off on locked notes
+7. Autocomplete of the note's words, language keywords and variable names;
+   `Tab` accepts, so `Enter` always starts a new line
+8. Settings: keys, indentation, font size, white space and a minimap
+9. `Ctrl/Cmd` and click opens a link; on phones, **Open link at cursor** in
+   the command palette
 
 ### Tools
 
@@ -84,6 +93,10 @@ Everything runs locally, so nothing has to be pasted into a website.
 The Dracula theme:
 
 ![Dracula theme](.github/screenshots/snipbook-dracula.png)
+
+The settings, with white space and the minimap on:
+
+![Settings](.github/screenshots/snipbook-settings.png)
 
 The command palette:
 
