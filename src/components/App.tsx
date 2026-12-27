@@ -12,6 +12,7 @@ interface AppState {
   /** Bumped on every note switch; resets the undo history */
   epoch: number;
   locked: boolean;
+  spellcheck: boolean;
   noteReceived: boolean;
   waitTimedOut: boolean;
 }
@@ -31,6 +32,7 @@ export default class App extends React.Component<Record<string, never>, AppState
       noteId: '',
       epoch: 0,
       locked: false,
+      spellcheck: false,
       noteReceived: false,
       waitTimedOut: false,
     };
@@ -38,6 +40,9 @@ export default class App extends React.Component<Record<string, never>, AppState
       {
         setEditorRawText: (text, noteId) => this.setState({ text, noteId, noteReceived: true }),
         clearUndoHistory: () => this.setState(({ epoch }) => ({ epoch: epoch + 1 })),
+        setSpellcheck: (spellcheck) => {
+          if (spellcheck !== this.state.spellcheck) this.setState({ spellcheck });
+        },
         setLocked: (locked) => {
           if (locked !== this.state.locked) this.setState({ locked });
         },
@@ -93,7 +98,9 @@ export default class App extends React.Component<Record<string, never>, AppState
           epoch={epoch}
           locked={locked}
           mobile={mobile}
-          language={this.preference(languageKey, AUTO)}
+          language={this.preference(languageKey, this.preference('language', AUTO))}
+          spellcheck={this.state.spellcheck}
+          onDefaultLanguage={(language) => this.setPreference('language', language)}
           wrap={this.preference('wrap', 'true') === 'true'}
           theme={this.preference('theme', 'app')}
           bar={this.preference('bar', 'true') === 'true'}

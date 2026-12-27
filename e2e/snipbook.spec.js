@@ -153,3 +153,18 @@ test('compares the note with a pasted text without changing it', async ({ page }
   await expect(diff.locator('.cm-changedLine')).toContainText('new');
   expect(await hostLogs(page, 'save-items')).toHaveLength(0);
 });
+
+test('follows the spell check switch and opens new notes in the default language', async ({
+  page,
+}) => {
+  const frame = await openHost(page, { text: 'x', componentData: { language: 'Python' } });
+  await expect(frame.getByLabel('Language')).toHaveValue('Python');
+  const code = frame.getByRole('textbox', { name: 'Code' });
+  await expect(code).toHaveAttribute('spellcheck', 'false');
+  await page.evaluate(() => window.sendNote('n1', 'x', { spellcheck: true }));
+  await expect(code).toHaveAttribute('spellcheck', 'true');
+  await frame.getByLabel('Language').selectOption('Go');
+  await frame.getByRole('button', { name: 'Commands' }).click();
+  await frame.getByRole('option', { name: 'Set current language as default' }).click();
+  await expect.poll(() => page.evaluate(() => window.componentData.language)).toBe('Go');
+});

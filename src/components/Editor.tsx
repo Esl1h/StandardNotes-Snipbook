@@ -41,6 +41,7 @@ interface EditorProps {
   language: string | null;
   wrap: boolean;
   vim: boolean;
+  spellcheck: boolean;
   /** A key of `THEMES`. */
   theme: string;
   onChange: (text: string) => void;
@@ -70,8 +71,10 @@ const syntaxCheck = (language: Checkable, report: (problem: string) => void) => 
   }),
 ];
 
+const spellchecking = (on: boolean) => EditorView.contentAttributes.of({ spellcheck: String(on) });
+
 export default function Editor(props: EditorProps) {
-  const { text, epoch, readOnly, language, wrap, theme, vim } = props;
+  const { text, epoch, readOnly, language, wrap, theme, vim, spellcheck } = props;
   const parent = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const slots = useRef({
@@ -80,6 +83,7 @@ export default function Editor(props: EditorProps) {
     wrap: new Compartment(),
     theme: new Compartment(),
     vim: new Compartment(),
+    spellcheck: new Compartment(),
   });
   const latest = useRef(props);
   useEffect(() => {
@@ -93,6 +97,7 @@ export default function Editor(props: EditorProps) {
         doc: latest.current.text,
         extensions: [
           slots.current.vim.of([]),
+          slots.current.spellcheck.of(spellchecking(latest.current.spellcheck)),
           lineNumbers(),
           foldGutter(),
           history(),
@@ -169,6 +174,12 @@ export default function Editor(props: EditorProps) {
       effects: slots.current.theme.reconfigure(themeExtension(theme)),
     });
   }, [theme, epoch]);
+
+  useEffect(() => {
+    viewRef.current?.dispatch({
+      effects: slots.current.spellcheck.reconfigure(spellchecking(spellcheck)),
+    });
+  }, [spellcheck, epoch]);
 
   // Off on a locked note: Vim commands edit even a read only document.
   useEffect(() => {

@@ -24,7 +24,7 @@ const HOST_HTML = `<!doctype html>
   const reply = (original, data) =>
     frame.contentWindow.postMessage({ action: 'reply', original, data }, '*');
 
-  window.sendNote = (uuid, text, { locked = false, isMetadataUpdate = false } = {}) =>
+  window.sendNote = (uuid, text, { locked = false, isMetadataUpdate = false, spellcheck } = {}) =>
     reply(streamMessage, {
       item: {
         uuid,
@@ -32,6 +32,7 @@ const HOST_HTML = `<!doctype html>
         content: {
           text,
           title: 'note',
+          spellcheck,
           appData: { 'org.standardnotes.sn': { locked } },
         },
         clientData: {},

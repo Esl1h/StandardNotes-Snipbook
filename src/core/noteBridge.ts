@@ -12,6 +12,8 @@ export interface StreamedNote {
   isMetadataUpdate?: boolean;
   content: {
     text?: string;
+    /** The note's spell check switch in the app's menu. */
+    spellcheck?: boolean;
     preview_plain?: string;
     preview_html?: string;
     appData?: Record<string, Record<string, unknown> | undefined>;
@@ -23,6 +25,8 @@ export interface NoteBridgeDelegate {
   clearUndoHistory(): void;
   /** Called on every stream, metadata updates included: locking is one. */
   setLocked(locked: boolean): void;
+  /** Called on every stream too. */
+  setSpellcheck?(spellcheck: boolean): void;
 }
 
 // The part of ComponentRelay used here; tests pass a fake.
@@ -72,6 +76,7 @@ export class NoteBridge {
     relay.streamContextItem((note) => {
       this.note = note;
       this.delegate.setLocked(isLocked(note));
+      this.delegate.setSpellcheck?.(note.content?.spellcheck === true);
       if (note.isMetadataUpdate) {
         return;
       }

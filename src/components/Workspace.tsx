@@ -31,6 +31,9 @@ interface WorkspaceProps {
   /** `auto`, `plain` or a language name. */
   language: string;
   wrap: boolean;
+  spellcheck: boolean;
+  /** The language notes without a choice of their own open with. */
+  onDefaultLanguage: (language: string) => void;
   vim: boolean;
   onVim: (vim: boolean) => void;
   theme: string;
@@ -180,6 +183,13 @@ export default function Workspace(props: WorkspaceProps) {
         ),
     },
     { name: 'Compare with pasted text', run: () => setComparing(true) },
+    {
+      name: 'Set current language as default',
+      run: () => {
+        props.onDefaultLanguage(language);
+        setStatus('Default language saved');
+      },
+    },
     { name: 'Toggle Vim mode', run: () => props.onVim(!vim) },
     { name: 'Toggle line wrap', run: () => props.onWrap(!wrap) },
     { name: 'Copy note', run: () => void copy(text, 'Note') },
@@ -283,6 +293,7 @@ export default function Workspace(props: WorkspaceProps) {
             language={active}
             wrap={wrap}
             vim={vim}
+            spellcheck={props.spellcheck}
             theme={props.theme}
             onChange={props.onChange}
             onCursor={setCursor}
