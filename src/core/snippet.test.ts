@@ -45,6 +45,8 @@ describe('language detection', () => {
     ['#!/usr/bin/env bash\nls', 'Shell'],
     ['#!/usr/bin/env python3\n', 'Python'],
     ['{"a": 1}', 'JSON'],
+    ['{\n  "a": 1,\n}', 'JSON'],
+    ['[section]\nkey = 1', null],
     ['FROM alpine\nRUN ls', 'Dockerfile'],
     ['# %% Login\nssh {{host}}', 'Shell'],
     ['name: ci\non:\n  push:', 'YAML'],

@@ -11,6 +11,7 @@ import {
   syntaxHighlighting,
 } from '@codemirror/language';
 import { languages } from '@codemirror/language-data';
+import { linter, lintGutter } from '@codemirror/lint';
 import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search';
 import { Annotation, Compartment, EditorState, Transaction } from '@codemirror/state';
 import {
@@ -23,6 +24,7 @@ import {
   rectangularSelection,
 } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
+import { checkSyntax, isFormattable, type Formattable } from '../core/format';
 
 /** Marks transactions that sync the view with the prop, so they are not saved back. */
 const External = Annotation.define<boolean>();
@@ -80,11 +82,28 @@ interface EditorProps {
   onChange: (text: string) => void;
   onCursor: (cursor: Cursor) => void;
   onView: (view: EditorView | null) => void;
+  /** The syntax error in JSON or YAML, as text, or empty. */
+  onProblem: (problem: string) => void;
 }
 
 const lockedState = (readOnly: boolean) => [
   EditorState.readOnly.of(readOnly),
   EditorView.editable.of(!readOnly),
+];
+
+const syntaxCheck = (language: Formattable, report: (problem: string) => void) => [
+  lintGutter(),
+  linter(async ({ state }) => {
+    const problem = await checkSyntax(state.doc.toString(), language);
+    if (!problem) {
+      report('');
+      return [];
+    }
+    const { from, message } = problem;
+    const line = from === null ? null : state.doc.lineAt(Math.min(from, state.doc.length));
+    report(line ? `Line ${line.number}: ${message}` : message);
+    return line ? [{ from: line.from, to: line.to, severity: 'error' as const, message }] : [];
+  }),
 ];
 
 export default function Editor(props: EditorProps) {
@@ -185,14 +204,23 @@ export default function Editor(props: EditorProps) {
         viewRef.current?.dispatch({ effects: slots.current.language.reconfigure(extension) });
       }
     };
+    const checks = isFormattable(language)
+      ? syntaxCheck(language, (problem) => {
+          if (!stale) latest.current.onProblem(problem);
+        })
+      : [];
+    latest.current.onProblem('');
     const found = language && LanguageDescription.matchLanguageName(languages, language, false);
     if (!found) {
-      apply([]);
+      apply(checks);
     } else {
-      found.load().then(apply, (error: unknown) => {
-        console.error(`Could not load the ${language} grammar:`, error);
-        apply([]);
-      });
+      found.load().then(
+        (support) => apply([support, checks]),
+        (error: unknown) => {
+          console.error(`Could not load the ${language} grammar:`, error);
+          apply(checks);
+        }
+      );
     }
     return () => {
       stale = true;

@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { languages } from '@codemirror/language-data';
 import type { EditorView } from '@codemirror/view';
 import { copyText } from '../core/clipboard';
+import { formatText, isFormattable } from '../core/format';
 import { detectLanguage, fillVariables, findBlocks, findVariables } from '../core/snippet';
 import Editor, { type Cursor } from './Editor';
 import KeyBar from './KeyBar';
@@ -31,6 +32,7 @@ export default function Workspace(props: WorkspaceProps) {
   // Memory only: these are often passwords and tokens, never saved or synced.
   const [values, setValues] = useState<Record<string, string>>({});
   const [status, setStatus] = useState('');
+  const [problem, setProblem] = useState('');
 
   const variables = useMemo(() => findVariables(text), [text]);
   const blocks = useMemo(() => findBlocks(text), [text]);
@@ -41,6 +43,24 @@ export default function Workspace(props: WorkspaceProps) {
   const copy = async (source: string, label: string) => {
     const copied = await copyText(fillVariables(source, values, variables));
     setStatus(copied ? `${label} copied` : 'The app did not allow copying');
+  };
+
+  const format = async () => {
+    const current = view.current;
+    if (!current || !isFormattable(active)) return;
+    const before = current.state.doc.toString();
+    try {
+      const after = await formatText(before, active);
+      // Typing, or another note, while the formatter loaded: leave it be.
+      if (view.current !== current || current.state.doc.toString() !== before) return;
+      if (after !== before) {
+        // A user edit: saved to the note, and undo brings the old text back.
+        current.dispatch({ changes: { from: 0, to: before.length, insert: after } });
+      }
+      setStatus('Formatted');
+    } catch {
+      setStatus('Fix the error before formatting');
+    }
   };
 
   const jump = (offset: number) => {
@@ -62,6 +82,11 @@ export default function Workspace(props: WorkspaceProps) {
             <option key={name}>{name}</option>
           ))}
         </select>
+        {isFormattable(active) && (
+          <button type="button" disabled={locked} onClick={() => void format()}>
+            Format
+          </button>
+        )}
         <button type="button" aria-pressed={wrap} onClick={() => props.onWrap(!wrap)}>
           Wrap
         </button>
@@ -87,6 +112,7 @@ export default function Workspace(props: WorkspaceProps) {
           wrap={wrap}
           onChange={props.onChange}
           onCursor={setCursor}
+          onProblem={setProblem}
           onView={(current) => {
             view.current = current;
           }}
@@ -138,6 +164,11 @@ export default function Workspace(props: WorkspaceProps) {
       {mobile && !locked && <KeyBar view={() => view.current} />}
       <footer className="status-bar">
         <span role="status">{status}</span>
+        {problem && (
+          <span className="problem" title={problem}>
+            {problem}
+          </span>
+        )}
         <span>
           Ln {cursor.line}, Col {cursor.column}
         </span>

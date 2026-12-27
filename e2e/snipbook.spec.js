@@ -51,3 +51,20 @@ test('the phone key bar types into the note', async ({ page }) => {
   await frame.getByRole('button', { name: '|', exact: true }).click();
   await expect.poll(async () => (await hostLogs(page, 'save-items')).at(-1)?.text).toBe('a|');
 });
+
+test('marks broken JSON and formats it once fixed, in the sandboxed origin', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const frame = await openHost(page, { text: '{"a":1,}', opaqueOrigin: true });
+  await expect(frame.locator('.problem')).toContainText('JSON');
+  const code = frame.getByRole('textbox', { name: 'Code' });
+  await code.press('Control+End');
+  await code.press('ArrowLeft');
+  await code.press('Backspace');
+  await expect(frame.locator('.problem')).toHaveCount(0);
+  await frame.getByRole('button', { name: 'Format' }).click();
+  await expect
+    .poll(async () => (await hostLogs(page, 'save-items')).at(-1)?.text)
+    .toBe('{ "a": 1 }\n');
+  expect(errors).toEqual([]);
+});

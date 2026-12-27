@@ -89,14 +89,8 @@ export function detectLanguage(text: string): string | null {
   if (shebang) {
     return SHEBANGS.find(([pattern]) => pattern.test(shebang[0]))?.[1] ?? null;
   }
-  if (/^\s*[[{]/.test(text)) {
-    try {
-      JSON.parse(text);
-      return 'JSON';
-    } catch {
-      // Not JSON; the hints below still apply.
-    }
-  }
+  // By its opening, so broken JSON is still detected and gets its error shown.
+  if (/^\s*(\{\s*["}]|\[\s*["{[\]\d])/.test(text)) return 'JSON';
   // Block markers and leading comments say nothing about the language.
   const code = text.replace(/^[ \t]*(#|\/\/).*\n/gm, '');
   return HINTS.find(([pattern]) => pattern.test(code))?.[1] ?? null;
