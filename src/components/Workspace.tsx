@@ -15,7 +15,7 @@ import type { EditorView } from '@codemirror/view';
 import type { Settings } from '../core/settings';
 import { copyText } from '../core/clipboard';
 import { downloadFile, fileNameFor } from '../core/download';
-import { formatText, isFormattable, jsonToYaml, yamlToJson } from '../core/format';
+import { formatText, InexactNumber, isFormattable, jsonToYaml, yamlToJson } from '../core/format';
 import { findSecret } from '../core/secrets';
 import { detectLanguage, fillVariables, findBlocks, findVariables } from '../core/snippet';
 import { chromeVariables, THEMES } from '../core/themes';
@@ -136,8 +136,10 @@ export default function Workspace(props: WorkspaceProps) {
       found.current.dispatch({ changes: { from: found.from, to: found.to, insert } });
       found.current.focus();
       setStatus(name);
-    } catch {
-      setStatus(`${name} failed: the text is not in that format`);
+    } catch (error) {
+      const reason =
+        error instanceof InexactNumber ? error.message : 'the text is not in that format';
+      setStatus(`${name} failed: ${reason}`);
     }
   };
 

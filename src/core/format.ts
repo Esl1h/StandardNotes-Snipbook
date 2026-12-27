@@ -155,14 +155,32 @@ async function reformat(text: string, language: Formattable): Promise<string> {
 export const formatText = (text: string, language: Formattable) =>
   holding(text, (held) => reformat(held, language));
 
+export class InexactNumber extends Error {
+  constructor() {
+    super('a number is too large to keep exact');
+  }
+}
+
+const JSON_TOKEN = /"(?:\\.|[^"\\])*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+
 export const jsonToYaml = (text: string) =>
   holding(text, async (held) => {
     const { stringify } = await import('yaml');
-    return stringify(JSON.parse(held));
+    const value: unknown = JSON.parse(held);
+    const inexact = held
+      .match(JSON_TOKEN)
+      ?.some((token) => /^-?\d+$/.test(token) && !Number.isSafeInteger(Number(token)));
+    if (inexact) throw new InexactNumber();
+    return stringify(value);
   });
 
 export const yamlToJson = (text: string) =>
   holding(text, async (held) => {
     const { parse } = await import('yaml');
-    return `${JSON.stringify(parse(held), null, 2)}\n`;
+    const exact = (_key: string, value: unknown) => {
+      if (typeof value !== 'bigint') return value;
+      if (!Number.isSafeInteger(Number(value))) throw new InexactNumber();
+      return Number(value);
+    };
+    return `${JSON.stringify(parse(held, { intAsBigInt: true }), exact, 2)}\n`;
   });

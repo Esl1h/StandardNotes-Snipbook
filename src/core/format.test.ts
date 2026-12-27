@@ -99,3 +99,15 @@ describe('SQL and XML formatting', () => {
     await expect(formatText('not xml <', 'XML')).rejects.toThrow();
   });
 });
+
+describe('numbers too large to keep exact', () => {
+  it('refuses to convert them instead of changing them', async () => {
+    await expect(jsonToYaml('{"id": 12345678901234567890}')).rejects.toThrow('too large');
+    await expect(yamlToJson('id: 12345678901234567890\n')).rejects.toThrow('too large');
+  });
+
+  it('still converts exact numbers, fractions and digits inside strings', async () => {
+    const json = '{"a": 9007199254740991, "b": 1.5, "c": "12345678901234567890"}';
+    expect(await yamlToJson(await jsonToYaml(json))).toContain('"12345678901234567890"');
+  });
+});
