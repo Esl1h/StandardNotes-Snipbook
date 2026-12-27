@@ -76,21 +76,8 @@ jobs:
 
       - name: Assemble extension package
         run: |
-          export VERSION=${GITHUB_REF_NAME#v}
           mkdir -p dist-pkg
           cp -r build/* dist-pkg/
-          node -e "
-            const fs = require('fs');
-            const pkg = {
-              name: 'standardnotes-snipbook',
-              version: process.env.VERSION,
-              description: 'Snippet and code editor for Standard Notes',
-              private: true,
-              license: 'AGPL-3.0-or-later',
-              sn: { main: 'index.html' },
-            };
-            fs.writeFileSync('dist-pkg/package.json', JSON.stringify(pkg, null, 2) + '\n');
-          "
           cd dist-pkg && zip -qr ../extension.zip . && cd ..
 
       - name: Write release notes
