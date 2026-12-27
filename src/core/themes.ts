@@ -1,4 +1,26 @@
-/** Syntax palettes. `app` follows the Standard Notes theme. */
+/**
+ * Editor themes. `app` follows the Standard Notes theme; those with an
+ * `extension` come from ThemeMirror (https://thememirror.net, MIT), and the
+ * colors kept here paint the bar, the panel and the dialogs to match.
+ */
+import type { Extension } from '@codemirror/state';
+import {
+  amy,
+  ayuLight,
+  barf,
+  bespin,
+  birdsOfParadise,
+  boysAndGirls,
+  clouds,
+  cobalt,
+  coolGlow,
+  espresso,
+  noctisLilac,
+  rosePineDawn,
+  smoothy,
+  solarizedLight,
+  tomorrow,
+} from 'thememirror';
 
 export interface Palette {
   background: string;
@@ -16,7 +38,49 @@ const sn = (name: string) => `var(--sn-stylekit-${name}-color)`;
 // Leaned toward the text color so they stay readable on light and dark themes.
 const tone = (name: string) => `color-mix(in srgb, ${sn(name)} 60%, ${sn('foreground')})`;
 
-export const THEMES: Record<string, { label: string; palette: Palette }> = {
+export interface Theme {
+  label: string;
+  palette: Palette;
+  extension?: Extension;
+}
+
+type MirrorRow = [string, Extension, string, string, string];
+
+const MIRROR: Record<string, MirrorRow> = {
+  amy: ['Amy', amy, '#200020', '#D0D0FF', '#60B0FF'],
+  'ayu-light': ['Ayu Light', ayuLight, '#fcfcfc', '#5c6166', '#fa8d3e'],
+  barf: ['Barf', barf, '#15191E', '#EEF2F7', '#697A8E'],
+  bespin: ['Bespin', bespin, '#2e241d', '#BAAE9E', '#5EA6EA'],
+  'birds-of-paradise': ['Birds of Paradise', birdsOfParadise, '#3b2627', '#E6E1C4', '#EF5D32'],
+  'boys-and-girls': ['Boys and Girls', boysAndGirls, '#000205', '#FFFFFF', '#E60065'],
+  clouds: ['Clouds', clouds, '#fff', '#000', '#AF956F'],
+  cobalt: ['Cobalt', cobalt, '#00254b', '#FFFFFF', '#FF9D00'],
+  'cool-glow': ['Cool Glow', coolGlow, '#060521', '#E0E0E0', '#2BF1DC'],
+  espresso: ['Espresso', espresso, '#FFFFFF', '#000000', '#2F6F9F'],
+  'noctis-lilac': ['Noctis Lilac', noctisLilac, '#f2f1f8', '#0c006b', '#ff5792'],
+  'rose-pine-dawn': ['Rosé Pine Dawn', rosePineDawn, '#faf4ed', '#575279', '#286983'],
+  smoothy: ['Smoothy', smoothy, '#FFFFFF', '#000000', '#D8B229'],
+  'solarized-light': ['Solarized Light', solarizedLight, '#fef7e5', '#586E75', '#859900'],
+  tomorrow: ['Tomorrow', tomorrow, '#FFFFFF', '#4D4D4C', '#8959A8'],
+};
+
+const mirrored = ([label, extension, background, foreground, accent]: MirrorRow): Theme => ({
+  label,
+  extension,
+  palette: {
+    background,
+    foreground,
+    accent,
+    muted: `color-mix(in srgb, ${foreground} 60%, ${background})`,
+    keyword: accent,
+    string: foreground,
+    number: `color-mix(in srgb, ${accent} 60%, ${foreground})`,
+    property: `color-mix(in srgb, ${accent} 30%, ${foreground})`,
+    type: foreground,
+  },
+});
+
+const OWN: Record<string, Theme> = {
   app: {
     label: 'App theme',
     palette: {
@@ -73,6 +137,11 @@ export const THEMES: Record<string, { label: string; palette: Palette }> = {
       type: '#8be9fd',
     },
   },
+};
+
+export const THEMES: Record<string, Theme> = {
+  ...OWN,
+  ...Object.fromEntries(Object.entries(MIRROR).map(([key, row]) => [key, mirrored(row)])),
 };
 
 /**

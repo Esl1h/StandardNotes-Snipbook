@@ -9,30 +9,34 @@ import {
   type ViewUpdate,
 } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
-import { THEMES } from '../core/themes';
+import { THEMES, type Palette } from '../core/themes';
+
+const syntaxColors = (palette: Palette) => [
+  syntaxHighlighting(
+    HighlightStyle.define([
+      { tag: [tags.keyword, tags.tagName], color: palette.keyword, fontWeight: '600' },
+      { tag: [tags.string, tags.regexp], color: palette.string },
+      { tag: [tags.number, tags.atom, tags.bool], color: palette.number },
+      { tag: [tags.propertyName, tags.attributeName, tags.variableName], color: palette.property },
+      { tag: [tags.typeName, tags.className], color: palette.type },
+      { tag: [tags.comment, tags.meta], color: palette.muted, fontStyle: 'italic' },
+    ])
+  ),
+  EditorView.theme({
+    '&': { backgroundColor: palette.background, color: palette.foreground },
+    '.cm-gutters': { backgroundColor: 'transparent', border: 'none', color: palette.muted },
+    '.cm-cursor': { borderLeftColor: palette.foreground },
+  }),
+];
 
 export function themeExtension(name: string): Extension {
-  const { palette } = THEMES[name] ?? THEMES.app;
+  const { palette, extension } = THEMES[name] ?? THEMES.app;
   const soft = (amount: number) => `color-mix(in srgb, ${palette.accent} ${amount}%, transparent)`;
   return [
-    syntaxHighlighting(
-      HighlightStyle.define([
-        { tag: [tags.keyword, tags.tagName], color: palette.keyword, fontWeight: '600' },
-        { tag: [tags.string, tags.regexp], color: palette.string },
-        { tag: [tags.number, tags.atom, tags.bool], color: palette.number },
-        {
-          tag: [tags.propertyName, tags.attributeName, tags.variableName],
-          color: palette.property,
-        },
-        { tag: [tags.typeName, tags.className], color: palette.type },
-        { tag: [tags.comment, tags.meta], color: palette.muted, fontStyle: 'italic' },
-      ])
-    ),
+    // First, to win over a theme's own: an opaque active line hides the selection.
     EditorView.theme({
       '&': {
         height: '100%',
-        backgroundColor: palette.background,
-        color: palette.foreground,
         fontSize: 'var(--sn-stylekit-font-size-editor)',
         '--bracket-1': palette.keyword,
         '--bracket-2': palette.number,
@@ -41,15 +45,15 @@ export function themeExtension(name: string): Extension {
       },
       '&.cm-focused': { outline: 'none' },
       '.cm-scroller': { fontFamily: 'var(--sn-stylekit-monospace-font, monospace)' },
-      '.cm-gutters': { backgroundColor: 'transparent', border: 'none', color: palette.muted },
-      '.cm-cursor': { borderLeftColor: palette.foreground },
       '.cm-selectionBackground, &.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground':
         { backgroundColor: soft(30) },
       '.cm-activeLine': { backgroundColor: soft(8) },
+      '.cm-activeLineGutter': { backgroundColor: soft(8) },
       '.bracket-0': { color: 'var(--bracket-1)' },
       '.bracket-1': { color: 'var(--bracket-2)' },
       '.bracket-2': { color: 'var(--bracket-3)' },
     }),
+    extension ?? syntaxColors(palette),
   ];
 }
 

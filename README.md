@@ -61,7 +61,8 @@ you can choose it per note.
    closing, indentation guides and bracket colors
 2. Syntax errors marked on their line for JSON, YAML, TOML, XML and INI
 3. **Format** for JSON, YAML, SQL and XML; variables are kept as written
-4. Themes: the app theme, One Dark, GitHub Light and Dracula
+4. Themes: the app theme, One Dark, GitHub Light and the 16 of
+   [ThemeMirror](https://thememirror.net), Dracula among them
 5. A floating bar that folds away, and a key bar on phones with indent,
    undo, arrows and the symbols keyboards hide
 6. Optional Vim mode, off on locked notes
@@ -252,5 +253,6 @@ What it will not do:
 
 - Built on [Standard Notes](https://standardnotes.com) and
   [CodeMirror](https://codemirror.net). The component relay is vendored from
-  Standard Notes. Not affiliated with or endorsed by Standard Notes
+  Standard Notes. Themes from [ThemeMirror](https://thememirror.net) (MIT).
+  Not affiliated with or endorsed by Standard Notes
 - Licensed under [AGPL-3.0](LICENSE) or later

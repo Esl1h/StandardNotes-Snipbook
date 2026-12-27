@@ -185,3 +185,9 @@ test('line numbers stay beside their lines when the bar folds', async ({ page })
   await frame.getByRole('button', { name: 'Show the bar' }).click();
   await expect.poll(misalignment).toBe(0);
 });
+
+test('a ThemeMirror theme colors the code and the chrome', async ({ page }) => {
+  const frame = await openHost(page, { text: 'x', componentData: { theme: 'cobalt' } });
+  await expect(frame.locator('.cm-editor')).toHaveCSS('background-color', 'rgb(0, 37, 75)');
+  await expect(frame.locator('.workspace')).toHaveCSS('background-color', 'rgb(0, 37, 75)');
+});
