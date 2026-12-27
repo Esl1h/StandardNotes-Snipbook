@@ -72,3 +72,9 @@ describe('variable options', () => {
     expect(findVariables('{{cmd=ls | wc}}')).toEqual([{ name: 'cmd', fallback: 'ls | wc' }]);
   });
 });
+
+describe('indented blocks', () => {
+  it('keeps the indentation of the first line', () => {
+    expect(findBlocks('# %% opts\n\n  a: 1\n  b: 2\n\n')[0].body).toBe('  a: 1\n  b: 2');
+  });
+});

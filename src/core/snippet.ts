@@ -68,7 +68,15 @@ export function findBlocks(text: string): Block[] {
     }
     offset += line.length + 1;
   }
-  return blocks.map(({ title, from, lines }) => ({ title, from, body: lines.join('\n').trim() }));
+  // Blank lines around the body go, the indentation of its first line stays.
+  return blocks.map(({ title, from, lines }) => ({
+    title,
+    from,
+    body: lines
+      .join('\n')
+      .replace(/^\s*\n/, '')
+      .trimEnd(),
+  }));
 }
 
 const SHEBANGS: Array<[RegExp, string]> = [
