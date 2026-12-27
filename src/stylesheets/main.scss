@@ -120,8 +120,52 @@ button {
     flex: none;
   }
 
+  button,
+  .icon-select {
+    align-items: center;
+    border-color: transparent;
+    display: inline-flex;
+    height: 30px;
+    justify-content: center;
+    padding: 0;
+    width: 30px;
+  }
+
+  button:not(.primary),
+  .icon-select {
+    background-color: transparent;
+
+    &:hover:not(:disabled),
+    &[aria-pressed='true'] {
+      background-color: var(--sn-stylekit-secondary-background-color);
+    }
+  }
+
+  svg {
+    height: 16px;
+    width: 16px;
+  }
+
   select {
     max-width: 12em;
+  }
+
+  // The icon is what shows; the native list opens from the invisible select.
+  .icon-select {
+    border-radius: 6px;
+    position: relative;
+
+    select {
+      cursor: pointer;
+      inset: 0;
+      opacity: 0;
+      position: absolute;
+      width: 100%;
+    }
+
+    &:focus-within {
+      outline: 2px solid var(--sn-stylekit-info-color);
+    }
   }
 }
 
@@ -264,25 +308,9 @@ button {
 }
 
 @media (max-width: 640px) {
-  // Two rows, so Copy is never scrolled out of sight.
-  .top-bar {
-    flex-wrap: wrap;
-    justify-content: center;
-    width: calc(100% - 16px);
-  }
-
-  .with-bar {
-    .cm-content {
-      padding-top: 92px;
-    }
-
-    .cm-panels-top {
-      padding-top: 88px;
-    }
-
-    .cm-panels-top ~ .cm-scroller .cm-content {
-      padding-top: 4px;
-    }
+  // Narrow enough for every button to stay in sight.
+  .top-bar select {
+    max-width: 8.5em;
   }
 
   .body {

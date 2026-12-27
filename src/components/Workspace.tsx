@@ -1,5 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { languages } from '@codemirror/language-data';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Palette as PaletteIcon,
+  PanelRight,
+  SquareTerminal,
+  WandSparkles,
+  WrapText,
+} from 'lucide-react';
 import type { EditorView } from '@codemirror/view';
 import { copyText } from '../core/clipboard';
 import { downloadFile, fileNameFor } from '../core/download';
@@ -231,40 +241,65 @@ export default function Workspace(props: WorkspaceProps) {
                 ))}
               </select>
               {isFormattable(active) && (
-                <button type="button" disabled={locked} onClick={() => void format()}>
-                  Format
+                <button
+                  type="button"
+                  aria-label="Format"
+                  title="Format"
+                  disabled={locked}
+                  onClick={() => void format()}
+                >
+                  <WandSparkles />
                 </button>
               )}
-              <select
-                aria-label="Theme"
-                value={props.theme}
-                onChange={(event) => props.onTheme(event.target.value)}
+              <label className="icon-select" title="Theme">
+                <PaletteIcon />
+                <select
+                  aria-label="Theme"
+                  value={props.theme}
+                  onChange={(event) => props.onTheme(event.target.value)}
+                >
+                  {Object.entries(THEMES).map(([key, { label }]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                aria-label="Wrap"
+                title="Wrap lines"
+                aria-pressed={wrap}
+                onClick={() => props.onWrap(!wrap)}
               >
-                {Object.entries(THEMES).map(([key, { label }]) => (
-                  <option key={key} value={key}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-              <button type="button" aria-pressed={wrap} onClick={() => props.onWrap(!wrap)}>
-                Wrap
-              </button>
-              <button type="button" aria-pressed={vim} onClick={() => props.onVim(!vim)}>
-                Vim
+                <WrapText />
               </button>
               <button
                 type="button"
+                aria-label="Snippets"
+                title="Variables and blocks"
                 disabled={!hasPanel}
                 aria-pressed={panel}
                 onClick={() => setPanel(!panel)}
               >
-                Snippets
+                <PanelRight />
               </button>
-              <button type="button" title="Ctrl/Cmd+Shift+P" onClick={() => setPalette(true)}>
-                Commands
+              <button
+                type="button"
+                aria-label="Commands"
+                title="Commands (Ctrl/Cmd+Shift+P)"
+                onClick={() => setPalette(true)}
+              >
+                <SquareTerminal />
               </button>
-              <button type="button" className="primary" onClick={() => void copy(text, 'Note')}>
-                Copy
+              <button
+                type="button"
+                className="primary"
+                aria-label="Copy"
+                title="Copy the note, filled"
+                onClick={() => void copy(text, 'Note')}
+              >
+                <Copy />
               </button>
               <button
                 type="button"
@@ -272,7 +307,7 @@ export default function Workspace(props: WorkspaceProps) {
                 title="Hide the bar"
                 onClick={() => props.onBar(false)}
               >
-                ›
+                <ChevronRight />
               </button>
             </header>
           ) : (
@@ -283,7 +318,7 @@ export default function Workspace(props: WorkspaceProps) {
               title="Show the bar"
               onClick={() => props.onBar(true)}
             >
-              ‹
+              <ChevronLeft />
             </button>
           )}
           <Editor

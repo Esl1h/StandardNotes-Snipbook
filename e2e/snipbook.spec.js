@@ -105,7 +105,8 @@ test('marks a broken INI section', async ({ page }) => {
 
 test('Vim mode edits the note and can be turned off', async ({ page }) => {
   const frame = await openHost(page, { text: 'one\ntwo', opaqueOrigin: true });
-  await frame.getByRole('button', { name: 'Vim' }).click();
+  await frame.getByRole('button', { name: 'Commands' }).click();
+  await frame.getByRole('option', { name: 'Toggle Vim mode' }).click();
   await expect(frame.locator('.cm-vim-panel')).toContainText('NORMAL');
   await frame.getByRole('textbox', { name: 'Code' }).click();
   await page.keyboard.type('ggdd');
@@ -113,7 +114,8 @@ test('Vim mode edits the note and can be turned off', async ({ page }) => {
   await page.keyboard.press('Control+Shift+P');
   await expect(frame.getByRole('dialog', { name: 'Commands' })).toBeVisible();
   await page.keyboard.press('Escape');
-  await frame.getByRole('button', { name: 'Vim' }).click();
+  await frame.getByRole('button', { name: 'Commands' }).click();
+  await frame.getByRole('option', { name: 'Toggle Vim mode' }).click();
   await expect(frame.locator('.cm-vim-panel')).toHaveCount(0);
 });
 

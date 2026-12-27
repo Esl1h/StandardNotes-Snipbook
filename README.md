@@ -24,15 +24,15 @@ searchable, exportable and portable.
 
 ## Everything Code does
 
-| Code                                     | Snipbook                                                    |
-| ---------------------------------------- | ----------------------------------------------------------- |
-| CodeMirror 5                             | CodeMirror 6                                                |
-| Syntax highlighting for many languages   | 140+ languages, loaded when used, detected from the content |
-| Set as Default language                  | Command palette, **Set current language as default**        |
-| Vim mode                                 | **Vim** button, with an `Esc` key on phones                 |
-| Search, match highlighting, jump to line | `Ctrl/Cmd+F`, `Ctrl/Cmd+Alt+G`                              |
-| Line numbers and line wrap               | Line numbers, and a **Wrap** switch                         |
-| Spell check set per note                 | Follows the same switch                                     |
+| Code                                     | Snipbook                                                          |
+| ---------------------------------------- | ----------------------------------------------------------------- |
+| CodeMirror 5                             | CodeMirror 6                                                      |
+| Syntax highlighting for many languages   | 140+ languages, loaded when used, detected from the content       |
+| Set as Default language                  | Command palette, **Set current language as default**              |
+| Vim mode                                 | Command palette, **Toggle Vim mode**, with an `Esc` key on phones |
+| Search, match highlighting, jump to line | `Ctrl/Cmd+F`, `Ctrl/Cmd+Alt+G`                                    |
+| Line numbers and line wrap               | Line numbers, and a wrap switch                                   |
+| Spell check set per note                 | Follows the same switch                                           |
 
 A few template dialects that CodeMirror 5 highlighted have no mode here,
 among them Django, Twig, Smarty, Soy, HAML, ERB, EJS, ASP.NET, JSP,
@@ -65,7 +65,7 @@ you can choose it per note.
    [ThemeMirror](https://thememirror.net), Dracula among them
 5. A floating bar that folds away, and a key bar on phones with indent,
    undo, arrows and the symbols keyboards hide
-6. Optional Vim mode, off on locked notes
+6. Optional Vim mode from the command palette, off on locked notes
 
 ### Tools
 
