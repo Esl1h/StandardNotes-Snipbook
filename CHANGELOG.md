@@ -25,9 +25,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - Warn about secrets written in a note
 - Compare the note with pasted text
 - Format SQL and XML
+- Default language and spell check
+
+### Fixed
+
+- Line numbers drift when the bar folds
 
 ### Documentation
 
 - Install guide, policies and decisions
 - Update the changelog
 - Update the changelog
+- Update the changelog
+- Rewrite the readme
