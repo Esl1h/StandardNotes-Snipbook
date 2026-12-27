@@ -81,3 +81,21 @@ describe('conversion', () => {
     await expect(yamlToJson('a: [')).rejects.toThrow();
   });
 });
+
+describe('SQL and XML formatting', () => {
+  it('breaks a query into lines, keeping its case and variables', async () => {
+    expect(await formatText('select a from t where id = {{id}};', 'SQL')).toBe(
+      'select\n  a\nfrom\n  t\nwhere\n  id = {{id}};\n'
+    );
+  });
+
+  it('indents XML', async () => {
+    expect(await formatText('<a><b id="{{id}}">x</b></a>', 'XML')).toBe(
+      '<a>\n  <b id="{{id}}">x</b>\n</a>\n'
+    );
+  });
+
+  it('refuses XML that does not parse', async () => {
+    await expect(formatText('not xml <', 'XML')).rejects.toThrow();
+  });
+});

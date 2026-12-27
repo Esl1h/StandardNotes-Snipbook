@@ -1,15 +1,22 @@
-/** Checking of JSON, YAML, TOML, XML and INI, and formatting of the first two, with `{{variables}}`. */
+/** Checking of JSON, YAML, TOML, XML and INI, and formatting of JSON, YAML, SQL and XML, with `{{variables}}`. */
 
-export type Formattable = 'JSON' | 'YAML';
+// Language names of `@codemirror/language-data` and their `sql-formatter` dialect.
+const SQL = {
+  SQL: 'sql',
+  MySQL: 'mysql',
+  PostgreSQL: 'postgresql',
+  'MariaDB SQL': 'mariadb',
+} as const;
+export type Formattable = 'JSON' | 'YAML' | 'XML' | keyof typeof SQL;
 // The name `@codemirror/language-data` gives INI files.
 export const INI = 'Properties files';
-export type Checkable = Formattable | 'TOML' | 'XML' | typeof INI;
+export type Checkable = 'JSON' | 'YAML' | 'TOML' | 'XML' | typeof INI;
 
 export const isFormattable = (language: string | null): language is Formattable =>
-  language === 'JSON' || language === 'YAML';
+  ['JSON', 'YAML', 'XML'].includes(language ?? '') || Object.hasOwn(SQL, language ?? '');
 
 export const isCheckable = (language: string | null): language is Checkable =>
-  language === 'TOML' || language === 'XML' || language === INI || isFormattable(language);
+  ['JSON', 'YAML', 'TOML', 'XML', INI].includes(language ?? '');
 
 export interface Problem {
   /** Offset in the text, or null when the parser gives no position. */
@@ -22,7 +29,7 @@ const VARIABLE = /\{\{[A-Za-z_][\w-]*(?:=[^{}\n]*)?\}\}/g;
 /** Digits of the same length are valid wherever a value goes, and keep offsets. */
 const mask = (text: string) => text.replace(VARIABLE, (match) => '1'.repeat(match.length));
 
-async function prettify(text: string, language: Formattable): Promise<string> {
+async function prettify(text: string, language: 'JSON' | 'YAML'): Promise<string> {
   const { format } = await import('prettier/standalone');
   if (language === 'YAML') {
     const yaml = await import('prettier/plugins/yaml');
@@ -129,8 +136,24 @@ async function holding(text: string, change: (held: string) => Promise<string>):
   return changed.replace(/7305900(\d+)0950/g, (match, index) => variables[Number(index)] ?? match);
 }
 
+async function reformat(text: string, language: Formattable): Promise<string> {
+  if (language === 'JSON' || language === 'YAML') return prettify(text, language);
+  if (language === 'XML') {
+    const { default: xml } = await import('xml-formatter');
+    const formatted = xml(text, {
+      indentation: '  ',
+      collapseContent: true,
+      lineSeparator: '\n',
+      throwOnFailure: true,
+    });
+    return `${formatted}\n`;
+  }
+  const { format } = await import('sql-formatter');
+  return `${format(text, { language: SQL[language], keywordCase: 'preserve' })}\n`;
+}
+
 export const formatText = (text: string, language: Formattable) =>
-  holding(text, (held) => prettify(held, language));
+  holding(text, (held) => reformat(held, language));
 
 export const jsonToYaml = (text: string) =>
   holding(text, async (held) => {
