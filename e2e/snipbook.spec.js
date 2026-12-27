@@ -133,3 +133,11 @@ test('downloads a block filled, named after it', async ({ page }) => {
   const chunks = await (await file.createReadStream()).toArray();
   expect(chunks.join('')).toBe('ssh prod');
 });
+
+test('a tool shows its result without touching the note', async ({ page }) => {
+  const frame = await openHost(page, { text: 'abc', opaqueOrigin: true });
+  await frame.getByRole('button', { name: 'Commands' }).click();
+  await frame.getByRole('option', { name: 'SHA-256' }).click();
+  await expect(frame.getByRole('dialog', { name: 'SHA-256' })).toContainText('ba7816bf');
+  expect(await hostLogs(page, 'save-items')).toHaveLength(0);
+});

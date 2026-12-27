@@ -31,7 +31,8 @@ Then pick **Snipbook** as the editor of a note.
 4. Key bar on phones: indent, undo, arrows and the symbols keyboards hide
 5. Search and replace, multiple cursors, folding, line wrap
 6. Command palette (`Ctrl/Cmd+Shift+P`): base64, URL encoding, sort and
-   deduplicate lines, case, JWT decoding, JSON to YAML and back. All run locally, on the selection
+   deduplicate lines, case, JWT decoding, JSON to YAML and back, UUID and
+   password generators, timestamps and SHA-256. All run locally, on the selection
    or the whole note
 7. JSON and YAML: the syntax error marked on its line, and a **Format**
    button. Variables are accepted as values. TOML, XML and INI errors are marked too

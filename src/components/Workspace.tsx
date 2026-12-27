@@ -6,6 +6,7 @@ import { downloadFile, fileNameFor } from '../core/download';
 import { formatText, isFormattable, jsonToYaml, yamlToJson } from '../core/format';
 import { detectLanguage, fillVariables, findBlocks, findVariables } from '../core/snippet';
 import { chromeVariables, THEMES } from '../core/themes';
+import { convertTimestamp, newPassword, newUuid, sha256 } from '../core/tools';
 import { decodeJwt, TRANSFORMS } from '../core/transforms';
 import Editor, { type Cursor } from './Editor';
 import KeyBar from './KeyBar';
@@ -51,8 +52,8 @@ export default function Workspace(props: WorkspaceProps) {
   const [problem, setProblem] = useState('');
 
   const [palette, setPalette] = useState(false);
-  // A result shown beside the note, so the token it came from is kept.
-  const [result, setResult] = useState('');
+  // Shown beside the note, so what it came from is kept.
+  const [result, setResult] = useState<{ title: string; text: string; note?: string }>();
 
   const variables = useMemo(() => findVariables(text), [text]);
   const blocks = useMemo(() => findBlocks(text), [text]);
@@ -115,13 +116,22 @@ export default function Workspace(props: WorkspaceProps) {
     }
   };
 
-  const showJwt = () => {
-    const found = target();
-    if (!found) return;
+  /** The selected text alone, empty without a selection. */
+  const selection = () => {
+    const state = view.current?.state;
+    return state ? state.sliceDoc(state.selection.main.from, state.selection.main.to) : '';
+  };
+
+  const show = async (
+    title: string,
+    make: () => string | Promise<string>,
+    failure: string,
+    note?: string
+  ) => {
     try {
-      setResult(decodeJwt(found.text));
+      setResult({ title, text: await make(), note });
     } catch {
-      setStatus('Select a JWT to decode it');
+      setStatus(failure);
     }
   };
 
@@ -132,7 +142,39 @@ export default function Workspace(props: WorkspaceProps) {
     ...(locked
       ? []
       : TEXT_TOOLS.map(({ name, run }) => ({ name, run: () => transform(name, run) }))),
-    { name: 'Decode JWT', run: showJwt },
+    {
+      name: 'Decode JWT',
+      run: () =>
+        void show(
+          'Decoded JWT',
+          () => decodeJwt(target()?.text ?? ''),
+          'Select a JWT to decode it',
+          'The signature is not verified.'
+        ),
+    },
+    { name: 'Generate UUID', run: () => void show('UUID', newUuid, 'Could not generate') },
+    {
+      name: 'Generate password',
+      run: () => void show('Password', () => newPassword(), 'Could not generate'),
+    },
+    {
+      name: 'Convert timestamp',
+      run: () =>
+        void show(
+          'Timestamp',
+          () => convertTimestamp(selection()),
+          'Select a Unix timestamp or a date'
+        ),
+    },
+    {
+      name: 'SHA-256',
+      run: () =>
+        void show(
+          'SHA-256',
+          () => sha256(target()?.text ?? ''),
+          'The app does not allow hashing here'
+        ),
+    },
     { name: 'Toggle Vim mode', run: () => props.onVim(!vim) },
     { name: 'Toggle line wrap', run: () => props.onWrap(!wrap) },
     { name: 'Copy note', run: () => void copy(text, 'Note') },
@@ -315,14 +357,14 @@ export default function Workspace(props: WorkspaceProps) {
       {palette && <Palette commands={commands} onClose={() => setPalette(false)} />}
       {result && (
         <div className="backdrop">
-          <div className="dialog" role="dialog" aria-label="Decoded JWT">
-            <p>The signature is not verified.</p>
-            <pre>{result}</pre>
+          <div className="dialog" role="dialog" aria-label={result.title}>
+            {result.note && <p>{result.note}</p>}
+            <pre>{result.text}</pre>
             <div className="actions">
-              <button type="button" onClick={() => void copyText(result)}>
+              <button type="button" onClick={() => void copyText(result.text)}>
                 Copy
               </button>
-              <button type="button" autoFocus onClick={() => setResult('')}>
+              <button type="button" autoFocus onClick={() => setResult(undefined)}>
                 Close
               </button>
             </div>
