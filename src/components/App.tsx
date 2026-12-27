@@ -96,6 +96,8 @@ export default class App extends React.Component<Record<string, never>, AppState
           language={this.preference(languageKey, AUTO)}
           wrap={this.preference('wrap', 'true') === 'true'}
           theme={this.preference('theme', 'app')}
+          bar={this.preference('bar', 'true') === 'true'}
+          onBar={(bar) => this.setPreference('bar', String(bar))}
           onChange={this.handleChange}
           onLanguage={(language) => this.setPreference(languageKey, language)}
           onWrap={(wrap) => this.setPreference('wrap', String(wrap))}

@@ -34,7 +34,7 @@ Then pick **Snipbook** as the editor of a note.
 7. JSON and YAML: the syntax error marked on its line, and a **Format**
    button. Variables are accepted as values. XML errors are marked too
 
-The palette also picks the syntax theme: the app theme, One Dark, GitHub
+The floating bar folds away from the button at its end. Its theme menu picks: the app theme, One Dark, GitHub
 Light or Dracula. Indentation guides and bracket colors are always on.
 
 ## Development

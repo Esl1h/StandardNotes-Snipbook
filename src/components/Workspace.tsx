@@ -4,7 +4,7 @@ import type { EditorView } from '@codemirror/view';
 import { copyText } from '../core/clipboard';
 import { formatText, isFormattable } from '../core/format';
 import { detectLanguage, fillVariables, findBlocks, findVariables } from '../core/snippet';
-import { THEMES } from '../core/themes';
+import { chromeVariables, THEMES } from '../core/themes';
 import { decodeJwt, TRANSFORMS } from '../core/transforms';
 import Editor, { type Cursor } from './Editor';
 import KeyBar from './KeyBar';
@@ -23,6 +23,9 @@ interface WorkspaceProps {
   language: string;
   wrap: boolean;
   theme: string;
+  /** The floating bar is shown. */
+  bar: boolean;
+  onBar: (bar: boolean) => void;
   onChange: (text: string) => void;
   onLanguage: (language: string) => void;
   onWrap: (wrap: boolean) => void;
@@ -30,7 +33,7 @@ interface WorkspaceProps {
 }
 
 export default function Workspace(props: WorkspaceProps) {
-  const { text, locked, mobile, language, wrap } = props;
+  const { text, locked, mobile, language, wrap, bar } = props;
   const view = useRef<EditorView | null>(null);
   const [cursor, setCursor] = useState<Cursor>({ line: 1, column: 1 });
   const [panel, setPanel] = useState(!mobile);
@@ -113,10 +116,6 @@ export default function Workspace(props: WorkspaceProps) {
       : TRANSFORMS.map(({ name, run }) => ({ name, run: () => transform(name, run) }))),
     { name: 'Decode JWT', run: showJwt },
     { name: 'Toggle line wrap', run: () => props.onWrap(!wrap) },
-    ...Object.entries(THEMES).map(([key, { label }]) => ({
-      name: `Theme: ${label}`,
-      run: () => props.onTheme(key),
-    })),
     { name: 'Copy note', run: () => void copy(text, 'Note') },
   ];
 
@@ -137,58 +136,91 @@ export default function Workspace(props: WorkspaceProps) {
   };
 
   return (
-    <div className="workspace">
-      <header className="top-bar">
-        <select
-          aria-label="Language"
-          value={language}
-          onChange={(event) => props.onLanguage(event.target.value)}
-        >
-          <option value={AUTO}>Auto ({detected ?? 'Plain text'})</option>
-          <option value={PLAIN}>Plain text</option>
-          {LANGUAGE_NAMES.map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
-        {isFormattable(active) && (
-          <button type="button" disabled={locked} onClick={() => void format()}>
-            Format
-          </button>
-        )}
-        <button type="button" aria-pressed={wrap} onClick={() => props.onWrap(!wrap)}>
-          Wrap
-        </button>
-        <button
-          type="button"
-          disabled={!hasPanel}
-          aria-pressed={panel}
-          onClick={() => setPanel(!panel)}
-        >
-          Snippets
-        </button>
-        <button type="button" title="Ctrl/Cmd+Shift+P" onClick={() => setPalette(true)}>
-          Commands
-        </button>
-        <button type="button" className="primary" onClick={() => void copy(text, 'Note')}>
-          Copy
-        </button>
-      </header>
+    <div className="workspace" style={chromeVariables(props.theme)}>
       {locked && <p className="notice">This note is locked: it can be read, not edited.</p>}
       <div className="body">
-        <Editor
-          text={text}
-          epoch={props.epoch}
-          readOnly={locked}
-          language={active}
-          wrap={wrap}
-          theme={props.theme}
-          onChange={props.onChange}
-          onCursor={setCursor}
-          onProblem={setProblem}
-          onView={(current) => {
-            view.current = current;
-          }}
-        />
+        <div className={bar ? 'editor-area with-bar' : 'editor-area'}>
+          {bar ? (
+            <header className="top-bar">
+              <select
+                aria-label="Language"
+                value={language}
+                onChange={(event) => props.onLanguage(event.target.value)}
+              >
+                <option value={AUTO}>Auto ({detected ?? 'Plain text'})</option>
+                <option value={PLAIN}>Plain text</option>
+                {LANGUAGE_NAMES.map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </select>
+              {isFormattable(active) && (
+                <button type="button" disabled={locked} onClick={() => void format()}>
+                  Format
+                </button>
+              )}
+              <select
+                aria-label="Theme"
+                value={props.theme}
+                onChange={(event) => props.onTheme(event.target.value)}
+              >
+                {Object.entries(THEMES).map(([key, { label }]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <button type="button" aria-pressed={wrap} onClick={() => props.onWrap(!wrap)}>
+                Wrap
+              </button>
+              <button
+                type="button"
+                disabled={!hasPanel}
+                aria-pressed={panel}
+                onClick={() => setPanel(!panel)}
+              >
+                Snippets
+              </button>
+              <button type="button" title="Ctrl/Cmd+Shift+P" onClick={() => setPalette(true)}>
+                Commands
+              </button>
+              <button type="button" className="primary" onClick={() => void copy(text, 'Note')}>
+                Copy
+              </button>
+              <button
+                type="button"
+                aria-label="Hide the bar"
+                title="Hide the bar"
+                onClick={() => props.onBar(false)}
+              >
+                ›
+              </button>
+            </header>
+          ) : (
+            <button
+              type="button"
+              className="unfold"
+              aria-label="Show the bar"
+              title="Show the bar"
+              onClick={() => props.onBar(true)}
+            >
+              ‹
+            </button>
+          )}
+          <Editor
+            text={text}
+            epoch={props.epoch}
+            readOnly={locked}
+            language={active}
+            wrap={wrap}
+            theme={props.theme}
+            onChange={props.onChange}
+            onCursor={setCursor}
+            onProblem={setProblem}
+            onView={(current) => {
+              view.current = current;
+            }}
+          />
+        </div>
         {panel && hasPanel && (
           <aside className="panel" aria-label="Snippets">
             {variables.length > 0 && (

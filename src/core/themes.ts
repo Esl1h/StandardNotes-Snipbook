@@ -74,3 +74,24 @@ export const THEMES: Record<string, { label: string; palette: Palette }> = {
     },
   },
 };
+
+/**
+ * Re-declares the app's theme variables for a fixed palette, so the bar, the
+ * panel and the dialogs follow it too. `app` overrides nothing.
+ */
+export function chromeVariables(name: string): Record<string, string> {
+  if (name === 'app' || !THEMES[name]) return {};
+  const { background, foreground, accent } = THEMES[name].palette;
+  const mix = (amount: number) => `color-mix(in srgb, ${foreground} ${amount}%, ${background})`;
+  return {
+    '--sn-stylekit-background-color': background,
+    '--sn-stylekit-foreground-color': foreground,
+    '--sn-stylekit-contrast-background-color': mix(6),
+    '--sn-stylekit-contrast-foreground-color': foreground,
+    '--sn-stylekit-secondary-background-color': mix(14),
+    '--sn-stylekit-border-color': mix(20),
+    '--sn-stylekit-info-color': accent,
+    '--sn-stylekit-info-contrast-color': background,
+    '--muted': mix(70),
+  };
+}
