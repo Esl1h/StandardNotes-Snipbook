@@ -8,6 +8,11 @@ describe('transforms', () => {
     expect(run('Base64 decode', run('Base64 encode', 'ação ✓'))).toBe('ação ✓');
   });
 
+  it('encodes a large text', () => {
+    const text = 'ação '.repeat(100_000);
+    expect(run('Base64 decode', run('Base64 encode', text))).toBe(text);
+  });
+
   it('refuses base64 that is not text, instead of corrupting it', () => {
     expect(() => run('Base64 decode', '/w==')).toThrow();
   });
