@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.1.4] - 2026-12-28
+
+### Fixed
+
+- Keep variables that touch when formatting
+- Keep a remote edit when a late echo arrives
+- Encode large texts as Base64
+
 ## [0.1.3] - 2026-12-27
 
 ### Fixed
