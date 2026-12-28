@@ -130,10 +130,17 @@ export async function checkSyntax(text: string, language: Checkable): Promise<Pr
 /** Runs `change` with each variable held by a number, and puts them back after. */
 async function holding(text: string, change: (held: string) => Promise<string>): Promise<string> {
   const variables: string[] = [];
-  // A number no document is likely to hold stands for each variable.
-  const held = text.replace(VARIABLE, (match) => `7305900${variables.push(match) - 1}0950`);
+  // A number no document is likely to hold stands for each variable. Its fixed
+  // width tells it from digits beside it, and it is still a safe integer.
+  const held = text.replace(VARIABLE, (match) => {
+    const index = String(variables.push(match) - 1).padStart(5, '0');
+    return `7305900${index}0950`;
+  });
   const changed = await change(held);
-  return changed.replace(/7305900(\d+)0950/g, (match, index) => variables[Number(index)] ?? match);
+  return changed.replace(
+    /7305900(\d{5})0950/g,
+    (match, index) => variables[Number(index)] ?? match
+  );
 }
 
 async function reformat(text: string, language: Formattable): Promise<string> {

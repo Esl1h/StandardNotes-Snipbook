@@ -64,6 +64,18 @@ describe('formatText', () => {
     expect(await formatText('a:    1\nb:   {{v}}\n', 'YAML')).toBe('a: 1\nb: {{v}}\n');
   });
 
+  it('keeps variables that touch each other or a digit', async () => {
+    const url = '{{host}}{{path}}0950{{port}}8';
+    expect(await formatText(`{"u":"${url}"}`, 'JSON')).toBe(`{ "u": "${url}" }\n`);
+    expect(await formatText(`u:   ${url}\n`, 'YAML')).toBe(`u: ${url}\n`);
+    expect(await jsonToYaml(`{"u":"${url}"}`)).toBe(`u: "${url}"\n`);
+  });
+
+  it('keeps each of a thousand variables in its place', async () => {
+    const yaml = Array.from({ length: 1200 }, (_, n) => `k${n}: {{v${n}}}\n`).join('');
+    expect(await formatText(yaml, 'YAML')).toBe(yaml);
+  });
+
   it('fails on broken input, so nothing is replaced', async () => {
     await expect(formatText('{"a":', 'JSON')).rejects.toThrow();
   });
