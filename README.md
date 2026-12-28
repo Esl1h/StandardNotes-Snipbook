@@ -232,10 +232,10 @@ npm run e2e        # run `npx playwright install chromium` once first
 
 ### Releases
 
-1. Run `npm run version:bump -- X.Y.Z` and
+1. On a branch, run `npm run version:bump -- X.Y.Z` and
    `npm run changelog -- --tag vX.Y.Z`, then commit as
-   `chore(release): vX.Y.Z`.
-2. Push, wait for CI, then push a signed tag:
+   `chore(release): vX.Y.Z` and merge the pull request.
+2. On `main`, once its CI run is green, push a signed tag:
 
 ```sh
 git tag -s vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z

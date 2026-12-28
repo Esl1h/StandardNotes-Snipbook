@@ -1,7 +1,7 @@
 /** Text tools of the command palette. All run locally. */
 
 const bytesToBase64 = (text: string) =>
-  btoa(String.fromCharCode(...new TextEncoder().encode(text)));
+  btoa(Array.from(new TextEncoder().encode(text), (byte) => String.fromCharCode(byte)).join(''));
 
 const base64ToText = (encoded: string) => {
   const binary = atob(encoded.replace(/\s/g, '').replace(/-/g, '+').replace(/_/g, '/'));
